@@ -19,7 +19,7 @@ namespace ClipPlayer
         readonly SwappableSampleProvider _waveOutSwapper;
 
         /// <summary>Input device for playing wav file.</summary>
-        AudioFileReader? _audioFileReader = null;
+        ResamplingAudioFileReader? _afr = null;
 
         /// <summary>Current volume.</summary>
         double _volume = 0.5;
@@ -38,8 +38,8 @@ namespace ClipPlayer
         /// <inheritdoc />
         public TimeSpan Current
         {
-            get { return _audioFileReader is null ? new() : _audioFileReader.CurrentTime; }
-            set { if (_audioFileReader is not null) _audioFileReader.CurrentTime = value < Length ? value : Length; }
+            get { return _afr is null ? new() : _afr.CurrentTime; }
+            set { if (_afr is not null) _afr.CurrentTime = value < Length ? value : Length; }
         }
 
         /// <inheritdoc />
@@ -78,7 +78,7 @@ namespace ClipPlayer
         {
             _player.Dispose();
 
-            _audioFileReader?.Dispose();
+            _afr?.Dispose();
         }
         #endregion
 
@@ -89,30 +89,30 @@ namespace ClipPlayer
             bool ok = true;
 
             // Clean up first.
-            _audioFileReader?.Dispose();
+            _afr?.Dispose();
             File.Delete(RESAMPLE_FILE);
 
             // Create input device.
-            _audioFileReader = new AudioFileReader(fn);
+            _afr = new ResamplingAudioFileReader(fn, AudioLibDefs.SAMPLE_RATE);
 
-            // If it doesn't match, create a resampled temp file. Display original filename.
-            if (_audioFileReader.WaveFormat.SampleRate != AudioLibDefs.SAMPLE_RATE)
-            {
-                _audioFileReader.Dispose();
-                AudioUtils.Resample(fn, RESAMPLE_FILE);
-                _audioFileReader = new AudioFileReader(RESAMPLE_FILE);
-            }
-            Length = _audioFileReader.TotalTime;
+            // // If it doesn't match, create a resampled temp file. Display original filename.
+            // if (_afr.WaveFormat.SampleRate != AudioLibDefs.SAMPLE_RATE)
+            // {
+            //     _afr.Dispose();
+            //     AudioUtils.Resample(fn, RESAMPLE_FILE);
+            //     _afr = new AudioFileReaderXX(RESAMPLE_FILE);
+            // }
+            Length = _afr.TotalTime;
 
             // Create reader.
-            var sampleChannel = new SampleChannel(_audioFileReader, false);
+            var sampleChannel = new SampleChannel(_afr, false);
             sampleChannel.PreVolumeMeter += SampleChannel_PreVolumeMeter;
 
             var postVolumeMeter = new MeteringSampleProvider(sampleChannel);
             //postVolumeMeter.StreamVolume += PostVolumeMeter_StreamVolume;
 
             _waveOutSwapper.SetInput(postVolumeMeter);
-            _audioFileReader.Position = 0; // rewind
+            _afr.Position = 0; // rewind
 
             return ok;
         }
@@ -126,7 +126,7 @@ namespace ClipPlayer
         /// <inheritdoc />
         public RunState Play()
         {
-            if (_audioFileReader is not null && _player.Valid)
+            if (_afr is not null && _player.Valid)
             {
                 _player.Run(true);
                 if (_player.Playing)
@@ -140,7 +140,7 @@ namespace ClipPlayer
         /// <inheritdoc />
         public RunState Stop()
         {
-            if (_audioFileReader is not null && _player.Valid)
+            if (_afr is not null && _player.Valid)
             {
                 _player.Run(false);
                 State = RunState.Stopped;
