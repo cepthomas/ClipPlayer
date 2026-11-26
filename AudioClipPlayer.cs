@@ -19,7 +19,7 @@ namespace ClipPlayer
         readonly SwappableSampleProvider _waveOutSwapper;
 
         /// <summary>Input device for playing wav file.</summary>
-        ResamplingAudioFileReader? _afr = null;
+        AudioFileReader? _afr = null;
 
         /// <summary>Current volume.</summary>
         double _volume = 0.5;
@@ -93,15 +93,15 @@ namespace ClipPlayer
             File.Delete(RESAMPLE_FILE);
 
             // Create input device.
-            _afr = new ResamplingAudioFileReader(fn, AudioLibDefs.SAMPLE_RATE);
+            _afr = new AudioFileReader(fn);
 
-            // // If it doesn't match, create a resampled temp file. Display original filename.
-            // if (_afr.WaveFormat.SampleRate != AudioLibDefs.SAMPLE_RATE)
-            // {
-            //     _afr.Dispose();
-            //     AudioUtils.Resample(fn, RESAMPLE_FILE);
-            //     _afr = new AudioFileReaderXX(RESAMPLE_FILE);
-            // }
+            // If it doesn't match, create a resampled temp file. Display original filename. TODO1 should ClipSampleProvider do this?
+            if (_afr.WaveFormat.SampleRate != AudioLibConfig.SampleRate)
+            {
+                var prov = new WdlResamplingSampleProvider(_afr, AudioLibConfig.SampleRate);
+                WaveFileWriter.CreateWaveFile16(RESAMPLE_FILE, prov);
+                _afr = new AudioFileReader(RESAMPLE_FILE);
+            }
             Length = _afr.TotalTime;
 
             // Create reader.
