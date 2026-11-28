@@ -71,7 +71,7 @@
             </summary>
             <param name="wavOutDevice">Device name.</param>
             <param name="latency">How slow.</param>
-            <param name="smpl">Provider.</param>
+            <param name="prov">Provider.</param>
         </member>
         <member name="M:Ephemera.AudioLib.AudioPlayer.Dispose">
             <summary> 
@@ -93,7 +93,7 @@
         </member>
         <member name="M:Ephemera.AudioLib.AudioUtils.ReadAll(NAudio.Wave.ISampleProvider)">
             <summary>
-            Make a buffer from the provider contents. Mono only.
+            Make a buffer from the provider contents.
             </summary>
             <param name="prov">The provider.</param>
             <returns>Values.</returns>
@@ -107,7 +107,7 @@
         </member>
         <member name="M:Ephemera.AudioLib.AudioUtils.GetPeaks(System.Single[],System.Int32,System.Int32,System.Int32)">
             <summary>
-            Get wave peak values for UI display. Borrowed from NAudio's IPeakProvider. Algos -> https://github.com/naudio/NAudio.WaveFormRenderer/tree/master
+            Get wave peak values for UI display. Borrowed from NAudio's IPeakProvider.
             </summary>
             <param name="vals">Generate peaks from this.</param>
             <param name="startIndex">Where to start in source.</param>
@@ -268,7 +268,7 @@
             <summary>
             Provider that encapsulates a client supplied audio data subset. When constructed, it reads in the
             entire file. Does sample rate conversion if needed.
-            Mono output only - coerces stereo input per client call.
+            Mono output only - coerces stereo input per client call. TODO2 support stereo too!
             </summary>
         </member>
         <member name="F:Ephemera.AudioLib.ClipSampleProvider._vals">
@@ -356,6 +356,9 @@
         <member name="M:Ephemera.AudioLib.AudioLibException.#ctor(System.String)">
             <summary>Library error.</summary>
         </member>
+        <member name="T:Ephemera.AudioLib.AudioLibConfig">
+            <summary>Library options. Client can adjust, carefully.</summary>
+        </member>
         <member name="P:Ephemera.AudioLib.AudioLibConfig.AudioFileTypes">
             <summary>Supported types. Standard windows file type format.</summary>
         </member>
@@ -413,6 +416,25 @@
             <param name="mode">Which flavor.</param>
             <returns>New translator.</returns>
         </member>
+        <member name="T:Ephemera.AudioLib.Internal">
+            <summary>Just for me.</summary>
+        </member>
+        <member name="M:Ephemera.AudioLib.Internal.PixelToSample(System.Int32,System.Int32,System.Int32,System.Int32)">
+            <summary>Convert X pos to sample index.</summary>
+            <param name="pixel">Control pixel X.</param>
+            <param name="width">Control width.</param>
+            <param name="sampleMin"></param>
+            <param name="sampleMax"></param>
+            <returns>Corresponding sample or -1 if not visible.</returns>
+        </member>
+        <member name="M:Ephemera.AudioLib.Internal.SampleToPixel(System.Int32,System.Int32,System.Int32,System.Int32)">
+            <summary>Find sample visible location.</summary>
+            <param name="sample"></param>
+            <returns>The pixel or -1 if not visible.</returns>
+            <param name="width">Control width.</param>
+            <param name="sampleMin"></param>
+            <param name="sampleMax"></param>
+        </member>
         <member name="T:Ephemera.AudioLib.NullSampleProvider">
             <summary>
             Sample provider that does nothing.
@@ -446,9 +468,7 @@
             <summary>From NAudio I think?</summary>
         </member>
         <member name="T:Ephemera.AudioLib.SignalGeneratorSampleProvider">
-            <summary>
-            Sample provider for test waves.
-            </summary>
+            <summary>Sample provider for test waves. TODO2 needs more impl and debug.</summary>
         </member>
         <member name="T:Ephemera.AudioLib.SignalGeneratorSampleProvider.Waveform">
             <summary>Flavor.</summary>
@@ -463,7 +483,7 @@
             <summary>Flavor.</summary>
         </member>
         <member name="F:Ephemera.AudioLib.SignalGeneratorSampleProvider._period">
-            <summary>samples per cycle.</summary>
+            <summary>Samples per cycle.</summary>
         </member>
         <member name="F:Ephemera.AudioLib.SignalGeneratorSampleProvider._duration">
             <summary>msec total.</summary>
@@ -533,12 +553,6 @@
         <member name="F:Ephemera.AudioLib.TimeBar._snap">
             <summary>How to snap.</summary>
         </member>
-        <member name="F:Ephemera.AudioLib.TimeBar._visibleStart">
-            <summary>For painting.</summary>
-        </member>
-        <member name="F:Ephemera.AudioLib.TimeBar._samplesPerPixel">
-            <summary>For painting. Currently not used.</summary>
-        </member>
         <member name="P:Ephemera.AudioLib.TimeBar.Current">
             <summary>Where we be now in samples.</summary>
         </member>
@@ -583,6 +597,11 @@
             </summary>
             <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         </member>
+        <member name="M:Ephemera.AudioLib.TimeBar.Reset">
+            <summary>
+            Go around the block.
+            </summary>
+        </member>
         <member name="M:Ephemera.AudioLib.TimeBar.OnPaint(System.Windows.Forms.PaintEventArgs)">
             <summary>
             Draw the slider.
@@ -597,20 +616,6 @@
             <summary>
             Handle dragging.
             </summary>
-        </member>
-        <member name="M:Ephemera.AudioLib.TimeBar.SampleToPixel(System.Int32)">
-            <summary>
-            Find sample visible location.
-            </summary>
-            <param name="sample"></param>
-            <returns>The pixel or -1 if not visible.</returns>
-        </member>
-        <member name="M:Ephemera.AudioLib.TimeBar.PixelToSample(System.Int32)">
-            <summary>
-            Convert x pos to sample index.
-            </summary>
-            <param name="pixel">UI location.</param>
-            <returns>The sample or -1 if not visible.</returns>
         </member>
         <member name="T:Ephemera.AudioLib.TimeTranslator">
             <summary>Translator for audio time.</summary>
@@ -683,17 +688,26 @@
         <member name="F:Ephemera.AudioLib.WaveViewer._vals">
             <summary>The data buffer.</summary>
         </member>
-        <member name="F:Ephemera.AudioLib.WaveViewer._min">
+        <member name="F:Ephemera.AudioLib.WaveViewer._minVal">
             <summary>Extent of _vals.</summary>
         </member>
-        <member name="F:Ephemera.AudioLib.WaveViewer._max">
+        <member name="F:Ephemera.AudioLib.WaveViewer._maxVal">
             <summary>Extent of _vals.</summary>
         </member>
         <member name="F:Ephemera.AudioLib.WaveViewer._samplesPerPixel">
             <summary>For painting. Essentially the zoom factor.</summary>
         </member>
+        <member name="F:Ephemera.AudioLib.WaveViewer._visStart">
+            <summary>First visible sample.</summary>
+        </member>
+        <member name="F:Ephemera.AudioLib.WaveViewer._visLength">
+            <summary>All visible samples.</summary>
+        </member>
+        <member name="F:Ephemera.AudioLib.WaveViewer._visEnd">
+            <summary>Last visible sample.</summary>
+        </member>
         <member name="F:Ephemera.AudioLib.WaveViewer._lastXPos">
-            <summary>Last pixel.</summary>
+            <summary>Last pixel seen.</summary>
         </member>
         <member name="F:Ephemera.AudioLib.WaveViewer._snap">
             <summary>How to snap.</summary>
@@ -731,12 +745,6 @@
         <member name="P:Ephemera.AudioLib.WaveViewer.Gain">
             <summary>Client gain adjustment.</summary>
         </member>
-        <member name="P:Ephemera.AudioLib.WaveViewer.Length">
-            <summary>Length of the clip in samples.</summary>
-        </member>
-        <member name="P:Ephemera.AudioLib.WaveViewer.TotalTime">
-            <summary>Length of the clip in msec.</summary>
-        </member>
         <member name="P:Ephemera.AudioLib.WaveViewer.SelStart">
             <summary>Selection start sample. -1 means no selection.</summary>
         </member>
@@ -745,12 +753,6 @@
         </member>
         <member name="P:Ephemera.AudioLib.WaveViewer.Marker">
             <summary>General purpose marker location. -1 means no marker.</summary>
-        </member>
-        <member name="P:Ephemera.AudioLib.WaveViewer.VisibleStart">
-            <summary>Visible start sample.</summary>
-        </member>
-        <member name="P:Ephemera.AudioLib.WaveViewer.VisibleLength">
-            <summary>Visible length in samples. Always positive.</summary>
         </member>
         <member name="T:Ephemera.AudioLib.WaveViewer.UiChange">
             <summary>Value changed by user. Notify owner for display.</summary>
@@ -838,17 +840,6 @@
             Go to unity gain.
             </summary>
         </member>
-        <member name="M:Ephemera.AudioLib.WaveViewer.Recenter(System.Int32)">
-            <summary>
-            Pan to new center location.
-            </summary>
-            <param name="sample">Center around this.</param>
-        </member>
-        <member name="M:Ephemera.AudioLib.WaveViewer.ResetView">
-            <summary>
-            Show original view.
-            </summary>
-        </member>
         <member name="M:Ephemera.AudioLib.WaveViewer.GoToMarker">
             <summary>
             Go to the current marker.
@@ -864,24 +855,27 @@
             Set snap.
             </summary>
         </member>
+        <member name="M:Ephemera.AudioLib.WaveViewer.RecalcVisible">
+            <summary>
+            Update view per user changes.
+            Assumes client sets one or more of: _samplesPerPixel, _visibleStart, _marker, _selStart, _selLength, Width.
+            </summary>
+        </member>
         <member name="M:Ephemera.AudioLib.WaveViewer.CheckProperties">
             <summary>
             Do a few sanity checks.
             </summary>
         </member>
-        <member name="M:Ephemera.AudioLib.WaveViewer.PixelToSample(System.Int32)">
+        <member name="M:Ephemera.AudioLib.WaveViewer.Recenter(System.Int32)">
             <summary>
-            Convert x pos to sample index.
+            Pan to new center location.
             </summary>
-            <param name="pixel">UI location.</param>
-            <returns>The sample or -1 if not visible.</returns>
+            <param name="center">Center around this.</param>
         </member>
-        <member name="M:Ephemera.AudioLib.WaveViewer.SampleToPixel(System.Int32)">
+        <member name="M:Ephemera.AudioLib.WaveViewer.ResetView">
             <summary>
-            Find sample visible location.
+            Show original full view.
             </summary>
-            <param name="sample"></param>
-            <returns>The pixel or -1 if not visible.</returns>
         </member>
     </members>
 </doc>

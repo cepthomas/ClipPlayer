@@ -7,11 +7,11 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-//using Ephemera.AudioLib;
 using Ephemera.MidiLib;
 using Ephemera.NBagOfTricks;
 using Ephemera.NBagOfUis;
 
+//TODO1 resampled_file_delete_me.wav gets locked.
 
 namespace ClipPlayer
 {

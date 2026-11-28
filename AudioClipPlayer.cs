@@ -95,7 +95,7 @@ namespace ClipPlayer
             // Create input device.
             _afr = new AudioFileReader(fn);
 
-            // If it doesn't match, create a resampled temp file. Display original filename. TODO1 should ClipSampleProvider do this?
+            // If it doesn't match, create a resampled temp file. Display original filename. TODO2 should ClipSampleProvider do this? needs stereo.
             if (_afr.WaveFormat.SampleRate != AudioLibConfig.SampleRate)
             {
                 var prov = new WdlResamplingSampleProvider(_afr, AudioLibConfig.SampleRate);
