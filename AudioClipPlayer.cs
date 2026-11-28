@@ -77,7 +77,6 @@ namespace ClipPlayer
         public void Dispose()
         {
             _player.Dispose();
-
             _afr?.Dispose();
         }
         #endregion
@@ -92,16 +91,8 @@ namespace ClipPlayer
             _afr?.Dispose();
             File.Delete(RESAMPLE_FILE);
 
-            // Create input device.
-            _afr = new AudioFileReader(fn);
-
-            // If it doesn't match, create a resampled temp file. Display original filename. TODO2 should ClipSampleProvider do this? needs stereo.
-            if (_afr.WaveFormat.SampleRate != AudioLibConfig.SampleRate)
-            {
-                var prov = new WdlResamplingSampleProvider(_afr, AudioLibConfig.SampleRate);
-                WaveFileWriter.CreateWaveFile16(RESAMPLE_FILE, prov);
-                _afr = new AudioFileReader(RESAMPLE_FILE);
-            }
+            // Create input.
+            _afr = AudioUtils.CreateFileReader(fn);
             Length = _afr.TotalTime;
 
             // Create reader.

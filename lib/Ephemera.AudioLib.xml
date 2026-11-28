@@ -115,6 +115,12 @@
             <param name="totalPixels">Where to stop.</param>
             <returns></returns>
         </member>
+        <member name="M:Ephemera.AudioLib.AudioUtils.CreateFileReader(System.String)">
+            <summary>
+            Make a file reader. Takes care of resampling if needed.
+            </summary>
+            <param name="fn"></param>
+        </member>
         <member name="T:Ephemera.AudioLib.BarTranslator">
             <summary>Translator for music time. 0-based - not traditional 1-based.</summary>
         </member>
@@ -268,7 +274,7 @@
             <summary>
             Provider that encapsulates a client supplied audio data subset. When constructed, it reads in the
             entire file. Does sample rate conversion if needed.
-            Mono output only - coerces stereo input per client call. TODO2 support stereo too!
+            Mono output only - coerces stereo input per client call.
             </summary>
         </member>
         <member name="F:Ephemera.AudioLib.ClipSampleProvider._vals">
@@ -468,7 +474,7 @@
             <summary>From NAudio I think?</summary>
         </member>
         <member name="T:Ephemera.AudioLib.SignalGeneratorSampleProvider">
-            <summary>Sample provider for test waves. TODO2 needs more impl and debug.</summary>
+            <summary>Sample provider for test waves. TODO needs more impl and debug.</summary>
         </member>
         <member name="T:Ephemera.AudioLib.SignalGeneratorSampleProvider.Waveform">
             <summary>Flavor.</summary>

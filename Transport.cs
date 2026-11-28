@@ -11,7 +11,6 @@ using Ephemera.MidiLib;
 using Ephemera.NBagOfTricks;
 using Ephemera.NBagOfUis;
 
-//TODO1 resampled_file_delete_me.wav gets locked.
 
 namespace ClipPlayer
 {
