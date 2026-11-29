@@ -21,7 +21,7 @@ namespace ClipPlayer
         readonly Logger _logger = LogManager.CreateLogger("Main");
 
         /// <summary>Settings.</summary>
-        UserSettings _settings;
+        readonly UserSettings _settings;
 
         /// <summary>Current file.</summary>
         string _fn = "";
@@ -48,7 +48,7 @@ namespace ClipPlayer
         int _lastXPos = 0;
 
         /// <summary>Ready or not.</summary>
-        bool _valid = true;
+        readonly bool _valid = true;
         #endregion
 
         #region Lifecycle
