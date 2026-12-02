@@ -23,9 +23,6 @@ namespace ClipPlayer
 
         /// <summary>Current volume.</summary>
         double _volume = 0.5;
-
-        /// <summary>Clean up if resampled.</summary>
-        const string RESAMPLE_FILE = "resampled_file_delete_me.wav";
         #endregion
 
         #region Properties - interface implementation
@@ -89,7 +86,6 @@ namespace ClipPlayer
 
             // Clean up first.
             _afr?.Dispose();
-            File.Delete(RESAMPLE_FILE);
 
             // Create input.
             _afr = AudioUtils.CreateFileReader(fn);
