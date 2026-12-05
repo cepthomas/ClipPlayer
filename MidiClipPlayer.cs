@@ -21,7 +21,7 @@ namespace ClipPlayer
         readonly MidiManager MM;
 
         /// <summary>Midi output.</summary>
-        MidiOutput? _mout;
+        readonly MidiOutput? _mout;
 
         /// <summary>The fast timer.</summary>
         readonly MmTimerEx _mmTimer = new();
@@ -52,8 +52,8 @@ namespace ClipPlayer
         /// <inheritdoc />
         public double Volume { get; set; }
 
-        /// <inheritdoc />
-        public bool Valid { get { return _mout is not null; } }
+        ///// <inheritdoc />
+        //public bool Valid { get { return _mout is not null; } }
 
         /// <inheritdoc />
         public TimeSpan Current
@@ -80,8 +80,9 @@ namespace ClipPlayer
         public MidiClipPlayer(UserSettings settings)
         {
             MM = new();
-            try { _mout = MM.OpenMidiOutput(settings.MidiDeviceName, MidiDefs.ALL_CHANNEL, "ALL"); }
-            catch { }
+            _mout = MM.OpenMidiOutput(settings.MidiDeviceName, MidiDefs.ALL_CHANNEL, "ALL");
+            //try { _mout = MM.OpenMidiOutput(settings.MidiDeviceName, MidiDefs.ALL_CHANNEL, "ALL"); }
+            //catch { }
         }
 
         /// <summary> 

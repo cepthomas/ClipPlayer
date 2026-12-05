@@ -49,6 +49,9 @@ namespace ClipPlayer
 
         /// <summary>Ready or not.</summary>
         readonly bool _valid = true;
+
+        /// <summary>Dev.</summary>
+        readonly bool _debug = true;
         #endregion
 
         #region Lifecycle
@@ -81,30 +84,34 @@ namespace ClipPlayer
 
                 _logger.Info("Transport started");
 
-                // Init the playback devices.
-                _midiPlayer = new(_settings);
-                _midiPlayer.ProgressChange += Player_ProgressChange;
-                _audioPlayer = new(_settings);
-                _audioPlayer.ProgressChange += Player_ProgressChange;
-
-                // Default.
-                _nullPlayer = new();
-                _nullPlayer.ProgressChange += Player_ProgressChange;
-                _player = _nullPlayer;
-
                 // Cosmetics.
                 progress.DrawColor = _settings.DrawColor;
                 sldVolume.DrawColor = _settings.DrawColor;
                 chkPlay.FlatAppearance.CheckedBackColor = _settings.SelectedColor;
                 chkLoop.FlatAppearance.CheckedBackColor = _settings.SelectedColor;
 
-                if (!_midiPlayer.Valid)
+                // Init the playback devices.
+                _nullPlayer = new();
+                _nullPlayer.ProgressChange += Player_ProgressChange;
+                _player = _nullPlayer;
+
+                try
+                {
+                    _midiPlayer = new(_settings);
+                    _midiPlayer.ProgressChange += Player_ProgressChange;
+                }
+                catch (Exception)
                 {
                     MessageBox.Show($"Invalid midi output device: {_settings.MidiDeviceName}");
                     _valid = false;
                 }
 
-                if (!_audioPlayer.Valid)
+                try
+                {
+                    _audioPlayer = new(_settings);
+                    _audioPlayer.ProgressChange += Player_ProgressChange;
+                }
+                catch (Exception)
                 {
                     MessageBox.Show($"Invalid audio output device: {_settings.WavOutDevice}");
                     _valid = false;
@@ -141,14 +148,14 @@ namespace ClipPlayer
                     cmbDrumChannel.SelectedIndex = MidiDefs.DEFAULT_DRUM_CHANNEL - 1;
                 }
 
-                if (!_settings.Debug)
+                if (!_debug)
                 {
                     ClientSize = new(ClientSize.Width, rtbLog.Top);
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"ClipPlayer failed: {ex}");
+                MessageBox.Show($"ClipPlayer failed: {ex.Message}");
                 Environment.Exit(1);
             }
         }
@@ -236,7 +243,7 @@ namespace ClipPlayer
                 switch (Path.GetExtension(_fn).ToLower())
                 {
                     case ".mid":
-                        if (_midiPlayer is null || !_midiPlayer.Valid)
+                        if (_midiPlayer is null)// || !_midiPlayer.Valid)
                         {
                             _logger.Error("Invalid midi output device");
                             MessageBox.Show("Invalid midi output device");
@@ -252,7 +259,7 @@ namespace ClipPlayer
                     case ".mp3":
                     case ".m4a":
                     case ".flac":
-                        if (_audioPlayer is null || !_audioPlayer.Valid)
+                        if (_audioPlayer is null)// || !_audioPlayer.Valid)
                         {
                             _logger.Error("Invalid audio output device");
                             MessageBox.Show("Invalid audio output device");

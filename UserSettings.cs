@@ -1,10 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.IO;
 using System.Windows.Forms;
+using System.Windows.Forms.Design;
 using System.Drawing;
-using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Drawing.Design;
 using Ephemera.NBagOfTricks;
@@ -36,11 +35,6 @@ namespace ClipPlayer
         [JsonConverter(typeof(JsonColorConverter))]
         public Color SelectedColor { get; set; } = Color.LightYellow;
 
-        [DisplayName("Debug")]
-        [Description("Do not press this!!!")]
-        [Browsable(false)] // Hide for now.
-        public bool Debug { get; set; } = false;
-
         [DisplayName("File Log Level")]
         [Description("Log level for file write.")]
         [Browsable(true)]
@@ -69,7 +63,13 @@ namespace ClipPlayer
         [Description("What's the hurry?")]
         [Browsable(true)]
         [Editor(typeof(LatencyTypeEditor), typeof(UITypeEditor))]
-        public string Latency { get; set; } = "200";
+        public int Latency { get; set; } = 200;
+
+        [DisplayName("Temp Path")]
+        [Description("Location for temp files. If empty use original file path.")]
+        [Browsable(true)]
+        [Editor(typeof(FolderNameEditor), typeof(UITypeEditor))]
+        public string TempPath { get; set; } = "";
         #endregion
 
         #region Persisted Non-editable Properties

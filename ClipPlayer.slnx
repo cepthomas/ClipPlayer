@@ -1,3 +1,5 @@
 <Solution>
   <Project Path="ClipPlayer.csproj" />
+  <!-- TODO1 this and csproj: -->
+  <Project Path="..\..\Libs\AudioLib\AudioLib.csproj" />
 </Solution>

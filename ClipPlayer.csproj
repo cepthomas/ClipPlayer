@@ -23,8 +23,17 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <Compile Remove="AudioClipPlayer_orig.cs" />
+    </ItemGroup>
+
+    <ItemGroup>
         <PackageReference Include="NAudio" Version="3.1.0" />
     </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\Libs\AudioLib\AudioLib.csproj" />
+    </ItemGroup>
+
 
     <ItemGroup>
         <Reference Include="Ephemera.NBagOfTricks">
@@ -33,9 +42,12 @@
         <Reference Include="Ephemera.NBagOfUis">
             <HintPath>lib\Ephemera.NBagOfUis.dll</HintPath>
         </Reference>
+
+<!--
         <Reference Include="Ephemera.AudioLib">
             <HintPath>lib\Ephemera.AudioLib.dll</HintPath>
         </Reference>
+ -->
         <Reference Include="Ephemera.MidiLib">
             <HintPath>lib\Ephemera.MidiLib.dll</HintPath>
         </Reference>

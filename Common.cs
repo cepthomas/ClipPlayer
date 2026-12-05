@@ -44,8 +44,8 @@ namespace ClipPlayer
         /// <summary>Current volume.</summary>
         double Volume { get; set; }
 
-        /// <summary>Are we good to go.</summary>
-        bool Valid { get; }
+        ///// <summary>Are we good to go.</summary>
+        //bool Valid { get; }
 
         /// <summary>Something changed event.</summary>
         event EventHandler<ProgressChangeEventArgs> ProgressChange;
