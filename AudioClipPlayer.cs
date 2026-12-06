@@ -91,14 +91,15 @@ namespace ClipPlayer
             // Good to go. Init wasapi. https://naudio.github.io/NAudio/docs/WasapiPlayer.html
             _player = new WasapiPlayerBuilder()
                 .WithDevice(_dev)               // default: system default render device
-                //.WithExclusiveMode()          // default: shared mode
-                //.WithEventSync()              // default: event sync (vs WithPollingSync)
-                .WithLatency(_settings.Latency)  // default: 200ms
-                //.WithLowLatency()             // try IAudioClient3 shared-mode low latency
+                .WithLatency(_settings.Latency) // default: 200ms
                 .WithRawMode()                  // bypass system audio enhancements
-                //.WithMmcssThreadPriority("Pro Audio")
-                //.WithCategory(AudioStreamCategory.Media)
                 .Build();
+
+            //.WithExclusiveMode()          // default: shared mode
+            //.WithEventSync()              // default: event sync (vs WithPollingSync)
+            //.WithLowLatency()             // try IAudioClient3 shared-mode low latency
+            //.WithMmcssThreadPriority("Pro Audio")
+            //.WithCategory(AudioStreamCategory.Media)
 
             _player.PlaybackStopped += Player_PlaybackStopped;
             _player.Volume = (float)_settings.Volume;
@@ -244,19 +245,19 @@ namespace ClipPlayer
             ProgressChange?.Invoke(this, evt);
         }
 
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        void SampleChannel_PreVolumeMeter(object? sender, StreamVolumeEventArgs e)
-        {
-            int prog = 100 * (int)Current.TotalMilliseconds / (int)Length.TotalMilliseconds;
-            ProgressChange?.Invoke(this, new ProgressChangeEventArgs()
-            {
-                Progress = prog
-            });
-        }
+        ///// <summary>
+        ///// 
+        ///// </summary>
+        ///// <param name="sender"></param>
+        ///// <param name="e"></param>
+        //void SampleChannel_PreVolumeMeter(object? sender, StreamVolumeEventArgs e)
+        //{
+        //    int prog = 100 * (int)Current.TotalMilliseconds / (int)Length.TotalMilliseconds;
+        //    ProgressChange?.Invoke(this, new ProgressChangeEventArgs()
+        //    {
+        //        Progress = prog
+        //    });
+        //}
         #endregion
     }
 }

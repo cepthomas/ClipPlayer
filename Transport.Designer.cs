@@ -16,152 +16,150 @@ namespace ClipPlayer
         /// </summary>
         private void InitializeComponent()
         {
-            this.components = new System.ComponentModel.Container();
-            this.progress = new Ephemera.NBagOfUis.Meter();
-            this.toolTip = new System.Windows.Forms.ToolTip(this.components);
-            this.sldVolume = new Ephemera.NBagOfUis.Slider();
-            this.chkPlay = new System.Windows.Forms.CheckBox();
-            this.chkLoop = new System.Windows.Forms.CheckBox();
-            this.btnRewind = new System.Windows.Forms.Button();
-            this.btnSettings = new System.Windows.Forms.Button();
-            this.cmbDrumChannel = new System.Windows.Forms.ComboBox();
-            this.rtbLog = new System.Windows.Forms.RichTextBox();
-            this.SuspendLayout();
+            components = new System.ComponentModel.Container();
+            progress = new Ephemera.NBagOfUis.Meter();
+            toolTip = new System.Windows.Forms.ToolTip(components);
+            sldVolume = new Ephemera.NBagOfUis.Slider();
+            chkPlay = new System.Windows.Forms.CheckBox();
+            chkLoop = new System.Windows.Forms.CheckBox();
+            btnRewind = new System.Windows.Forms.Button();
+            btnSettings = new System.Windows.Forms.Button();
+            cmbDrumChannel = new System.Windows.Forms.ComboBox();
+            rtbLog = new System.Windows.Forms.RichTextBox();
+            timer1 = new System.Windows.Forms.Timer(components);
+            SuspendLayout();
             // 
             // progress
             // 
-            this.progress.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.progress.DrawColor = System.Drawing.Color.White;
-            this.progress.Label = "";
-            this.progress.Location = new System.Drawing.Point(128, 4);
-            this.progress.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
-            this.progress.Maximum = 100D;
-            this.progress.MeterType = Ephemera.NBagOfUis.MeterType.Linear;
-            this.progress.Minimum = 0D;
-            this.progress.Name = "progress";
-            this.progress.Orientation = System.Windows.Forms.Orientation.Horizontal;
-            this.progress.Size = new System.Drawing.Size(110, 44);
-            this.progress.TabIndex = 3;
-            this.toolTip.SetToolTip(this.progress, "Progress");
+            progress.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            progress.DrawColor = System.Drawing.Color.White;
+            progress.Label = "";
+            progress.Location = new System.Drawing.Point(128, 4);
+            progress.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            progress.Maximum = 100D;
+            progress.MeterType = Ephemera.NBagOfUis.MeterType.Log;
+            progress.Minimum = 0D;
+            progress.Name = "progress";
+            progress.Orientation = System.Windows.Forms.Orientation.Horizontal;
+            progress.Size = new System.Drawing.Size(110, 44);
+            progress.TabIndex = 3;
+            toolTip.SetToolTip(progress, "Progress");
             // 
             // toolTip
             // 
-            this.toolTip.AutomaticDelay = 50;
-            this.toolTip.AutoPopDelay = 5000;
-            this.toolTip.InitialDelay = 50;
-            this.toolTip.ReshowDelay = 10;
+            toolTip.AutomaticDelay = 50;
+            toolTip.AutoPopDelay = 5000;
+            toolTip.InitialDelay = 50;
+            toolTip.ReshowDelay = 10;
             // 
             // sldVolume
             // 
-            this.sldVolume.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.sldVolume.DrawColor = System.Drawing.Color.White;
-            this.sldVolume.Label = "";
-            this.sldVolume.Location = new System.Drawing.Point(80, 4);
-            this.sldVolume.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
-            this.sldVolume.Maximum = 1D;
-            this.sldVolume.Minimum = 0D;
-            this.sldVolume.Name = "sldVolume";
-            this.sldVolume.Orientation = System.Windows.Forms.Orientation.Horizontal;
-            this.sldVolume.Resolution = 0.05D;
-            this.sldVolume.Size = new System.Drawing.Size(44, 44);
-            this.sldVolume.TabIndex = 9;
-            this.toolTip.SetToolTip(this.sldVolume, "Volume");
-            this.sldVolume.Value = 0.5D;
+            sldVolume.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            sldVolume.DrawColor = System.Drawing.Color.White;
+            sldVolume.Label = "";
+            sldVolume.Location = new System.Drawing.Point(80, 4);
+            sldVolume.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            sldVolume.Maximum = 10D;
+            sldVolume.Minimum = 0D;
+            sldVolume.Name = "sldVolume";
+            sldVolume.Orientation = System.Windows.Forms.Orientation.Horizontal;
+            sldVolume.Resolution = 0.1D;
+            sldVolume.Size = new System.Drawing.Size(44, 44);
+            sldVolume.TabIndex = 9;
+            toolTip.SetToolTip(sldVolume, "Volume");
             // 
             // chkPlay
             // 
-            this.chkPlay.Appearance = System.Windows.Forms.Appearance.Button;
-            this.chkPlay.FlatAppearance.BorderSize = 0;
-            this.chkPlay.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.chkPlay.Image = global::ClipPlayer.Properties.Resources.glyphicons_174_play;
-            this.chkPlay.Location = new System.Drawing.Point(2, 4);
-            this.chkPlay.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
-            this.chkPlay.Name = "chkPlay";
-            this.chkPlay.Size = new System.Drawing.Size(36, 45);
-            this.chkPlay.TabIndex = 10;
-            this.toolTip.SetToolTip(this.chkPlay, "Start or stop");
-            this.chkPlay.UseVisualStyleBackColor = true;
+            chkPlay.Appearance = System.Windows.Forms.Appearance.Button;
+            chkPlay.FlatAppearance.BorderSize = 0;
+            chkPlay.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            chkPlay.Image = Properties.Resources.glyphicons_174_play;
+            chkPlay.Location = new System.Drawing.Point(2, 4);
+            chkPlay.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            chkPlay.Name = "chkPlay";
+            chkPlay.Size = new System.Drawing.Size(36, 45);
+            chkPlay.TabIndex = 10;
+            toolTip.SetToolTip(chkPlay, "Start or stop");
+            chkPlay.UseVisualStyleBackColor = true;
             // 
             // chkLoop
             // 
-            this.chkLoop.Appearance = System.Windows.Forms.Appearance.Button;
-            this.chkLoop.FlatAppearance.BorderSize = 0;
-            this.chkLoop.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.chkLoop.Image = global::ClipPlayer.Properties.Resources.glyphicons_82_refresh;
-            this.chkLoop.Location = new System.Drawing.Point(244, 4);
-            this.chkLoop.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
-            this.chkLoop.Name = "chkLoop";
-            this.chkLoop.Size = new System.Drawing.Size(36, 45);
-            this.chkLoop.TabIndex = 85;
-            this.toolTip.SetToolTip(this.chkLoop, "Go round and round");
-            this.chkLoop.UseVisualStyleBackColor = true;
+            chkLoop.Appearance = System.Windows.Forms.Appearance.Button;
+            chkLoop.FlatAppearance.BorderSize = 0;
+            chkLoop.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            chkLoop.Image = Properties.Resources.glyphicons_82_refresh;
+            chkLoop.Location = new System.Drawing.Point(244, 4);
+            chkLoop.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            chkLoop.Name = "chkLoop";
+            chkLoop.Size = new System.Drawing.Size(36, 45);
+            chkLoop.TabIndex = 85;
+            toolTip.SetToolTip(chkLoop, "Go round and round");
+            chkLoop.UseVisualStyleBackColor = true;
             // 
             // btnRewind
             // 
-            this.btnRewind.FlatAppearance.BorderSize = 0;
-            this.btnRewind.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRewind.Image = global::ClipPlayer.Properties.Resources.glyphicons_173_rewind;
-            this.btnRewind.Location = new System.Drawing.Point(37, 4);
-            this.btnRewind.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
-            this.btnRewind.Name = "btnRewind";
-            this.btnRewind.Size = new System.Drawing.Size(36, 45);
-            this.btnRewind.TabIndex = 82;
-            this.toolTip.SetToolTip(this.btnRewind, "Go back jack");
-            this.btnRewind.UseVisualStyleBackColor = true;
+            btnRewind.FlatAppearance.BorderSize = 0;
+            btnRewind.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            btnRewind.Image = Properties.Resources.glyphicons_173_rewind;
+            btnRewind.Location = new System.Drawing.Point(37, 4);
+            btnRewind.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            btnRewind.Name = "btnRewind";
+            btnRewind.Size = new System.Drawing.Size(36, 45);
+            btnRewind.TabIndex = 82;
+            toolTip.SetToolTip(btnRewind, "Go back jack");
+            btnRewind.UseVisualStyleBackColor = true;
             // 
             // btnSettings
             // 
-            this.btnSettings.FlatAppearance.BorderSize = 0;
-            this.btnSettings.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnSettings.Image = global::ClipPlayer.Properties.Resources.glyphicons_137_cogwheel;
-            this.btnSettings.Location = new System.Drawing.Point(279, 4);
-            this.btnSettings.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
-            this.btnSettings.Name = "btnSettings";
-            this.btnSettings.Size = new System.Drawing.Size(36, 45);
-            this.btnSettings.TabIndex = 83;
-            this.toolTip.SetToolTip(this.btnSettings, "Your settings");
-            this.btnSettings.UseVisualStyleBackColor = true;
+            btnSettings.FlatAppearance.BorderSize = 0;
+            btnSettings.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            btnSettings.Image = Properties.Resources.glyphicons_137_cogwheel;
+            btnSettings.Location = new System.Drawing.Point(279, 4);
+            btnSettings.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            btnSettings.Name = "btnSettings";
+            btnSettings.Size = new System.Drawing.Size(36, 45);
+            btnSettings.TabIndex = 83;
+            toolTip.SetToolTip(btnSettings, "Your settings");
+            btnSettings.UseVisualStyleBackColor = true;
             // 
             // cmbDrumChannel
             // 
-            this.cmbDrumChannel.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbDrumChannel.FormattingEnabled = true;
-            this.cmbDrumChannel.Location = new System.Drawing.Point(318, 13);
-            this.cmbDrumChannel.Name = "cmbDrumChannel";
-            this.cmbDrumChannel.Size = new System.Drawing.Size(57, 28);
-            this.cmbDrumChannel.TabIndex = 87;
-            this.toolTip.SetToolTip(this.cmbDrumChannel, "Drum channel");
+            cmbDrumChannel.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            cmbDrumChannel.FormattingEnabled = true;
+            cmbDrumChannel.Location = new System.Drawing.Point(318, 13);
+            cmbDrumChannel.Name = "cmbDrumChannel";
+            cmbDrumChannel.Size = new System.Drawing.Size(57, 28);
+            cmbDrumChannel.TabIndex = 87;
+            toolTip.SetToolTip(cmbDrumChannel, "Drum channel");
             // 
             // rtbLog
             // 
-            this.rtbLog.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.rtbLog.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.rtbLog.Location = new System.Drawing.Point(2, 56);
-            this.rtbLog.Name = "rtbLog";
-            this.rtbLog.Size = new System.Drawing.Size(373, 263);
-            this.rtbLog.TabIndex = 86;
-            this.rtbLog.Text = "";
+            rtbLog.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+            rtbLog.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            rtbLog.Location = new System.Drawing.Point(2, 56);
+            rtbLog.Name = "rtbLog";
+            rtbLog.Size = new System.Drawing.Size(373, 263);
+            rtbLog.TabIndex = 86;
+            rtbLog.Text = "";
             // 
             // Transport
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 20F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(380, 323);
-            this.Controls.Add(this.cmbDrumChannel);
-            this.Controls.Add(this.rtbLog);
-            this.Controls.Add(this.chkLoop);
-            this.Controls.Add(this.btnSettings);
-            this.Controls.Add(this.btnRewind);
-            this.Controls.Add(this.chkPlay);
-            this.Controls.Add(this.sldVolume);
-            this.Controls.Add(this.progress);
-            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow;
-            this.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
-            this.Name = "Transport";
-            this.Text = "Clip Player";
-            this.ResumeLayout(false);
+            AutoScaleDimensions = new System.Drawing.SizeF(8F, 20F);
+            AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            ClientSize = new System.Drawing.Size(380, 323);
+            Controls.Add(cmbDrumChannel);
+            Controls.Add(rtbLog);
+            Controls.Add(chkLoop);
+            Controls.Add(btnSettings);
+            Controls.Add(btnRewind);
+            Controls.Add(chkPlay);
+            Controls.Add(sldVolume);
+            Controls.Add(progress);
+            FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow;
+            Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            Name = "Transport";
+            Text = "Clip Player";
+            ResumeLayout(false);
 
         }
 
@@ -175,5 +173,6 @@ namespace ClipPlayer
         private System.Windows.Forms.CheckBox chkLoop;
         private System.Windows.Forms.RichTextBox rtbLog;
         private System.Windows.Forms.ComboBox cmbDrumChannel;
+        private System.Windows.Forms.Timer timer1;
     }
 }

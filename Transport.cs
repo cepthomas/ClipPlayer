@@ -148,6 +148,23 @@ namespace ClipPlayer
                     cmbDrumChannel.SelectedIndex = MidiDefs.DEFAULT_DRUM_CHANNEL - 1;
                 }
 
+                // Go-go-go.
+                timer1.Interval = 50;
+                timer1.Tick += (sender, args) =>
+                {
+                    if (_audioPlayer is not null)
+                    {
+                        var len = _audioPlayer.Length.Ticks;
+                        var cur = _audioPlayer.Current.Ticks;
+
+                    }
+                    else
+                    {
+                        progress.AddValue(0);
+                    }
+                };
+                timer1.Enabled = true;
+
                 if (!_debug)
                 {
                     ClientSize = new(ClientSize.Width, rtbLog.Top);

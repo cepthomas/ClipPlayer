@@ -335,7 +335,7 @@
             <param name="e"></param>
         </member>
         <member name="T:Ephemera.NBagOfUis.MeterType">
-            <summary>Display types.</summary>  // TODO-A Add damped/vu, peak/hold  >>> NAudio3\src\NAudio.WinForms\Gui\VolumeMeter.cs
+            <summary>Display types.</summary>  // TODO2 Add damped/vu, peak/hold  >>> NAudio3\src\NAudio.WinForms\Gui\VolumeMeter.cs
         </member>
         <member name="T:Ephemera.NBagOfUis.Meter">
             <summary>
