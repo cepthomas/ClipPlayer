@@ -86,24 +86,7 @@ namespace ClipPlayer
             }
 
             // Create output device.
-            bool unplugged = false;
-            foreach (var dev in new MMDeviceEnumerator().
-                EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active | DeviceState.Unplugged).
-                Where(dev => dev.FriendlyName == _settings.WavOutDevice))
-            {
-                if (dev.State == DeviceState.Active) { _dev = dev; }
-                else if (dev.State == DeviceState.Unplugged) { unplugged = true; }
-                break;
-            }
-
-            if (unplugged)
-            {
-                throw new AudioLibException($"Device not plugged in: {_settings.WavOutDevice}");
-            }
-            else if (_dev is null)
-            {
-                throw new AudioLibException($"Invalid device: {_settings.WavOutDevice}");
-            }
+            _dev = AudioUtils_XXX.OpenDevice(_settings.WavOutDevice);
 
             // Good to go. Init wasapi. https://naudio.github.io/NAudio/docs/WasapiPlayer.html
             _player = new WasapiPlayerBuilder()
