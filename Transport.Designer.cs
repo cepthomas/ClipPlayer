@@ -1,4 +1,6 @@
-﻿
+﻿using System.Windows.Forms;
+
+
 namespace ClipPlayer
 {
     partial class Transport
@@ -17,7 +19,7 @@ namespace ClipPlayer
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            progress = new Ephemera.NBagOfUis.Meter();
+            progress = new System.Windows.Forms.ProgressBar();
             toolTip = new System.Windows.Forms.ToolTip(components);
             sldVolume = new Ephemera.NBagOfUis.Slider();
             chkPlay = new System.Windows.Forms.CheckBox();
@@ -31,17 +33,14 @@ namespace ClipPlayer
             // 
             // progress
             // 
-            progress.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            progress.DrawColor = System.Drawing.Color.White;
-            progress.Label = "";
+            progress.ForeColor = System.Drawing.Color.White;
             progress.Location = new System.Drawing.Point(128, 4);
             progress.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
-            progress.Maximum = 100D;
-            progress.MeterType = Ephemera.NBagOfUis.MeterType.Log;
-            progress.Minimum = 0D;
+            progress.Maximum = 100;
+            progress.Minimum = 0;
             progress.Name = "progress";
-            progress.Orientation = System.Windows.Forms.Orientation.Horizontal;
             progress.Size = new System.Drawing.Size(110, 44);
+            progress.Style = ProgressBarStyle.Continuous;
             progress.TabIndex = 3;
             toolTip.SetToolTip(progress, "Progress");
             // 
@@ -164,7 +163,7 @@ namespace ClipPlayer
         }
 
         #endregion
-        private Ephemera.NBagOfUis.Meter progress;
+        private System.Windows.Forms.ProgressBar progress;
         private System.Windows.Forms.ToolTip toolTip;
         private Ephemera.NBagOfUis.Slider sldVolume;
         private System.Windows.Forms.CheckBox chkPlay;

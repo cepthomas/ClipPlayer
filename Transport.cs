@@ -85,20 +85,20 @@ namespace ClipPlayer
                 _logger.Info("Transport started");
 
                 // Cosmetics.
-                progress.DrawColor = _settings.DrawColor;
+                progress.ForeColor = _settings.DrawColor; //TODO1 draws wrong color
                 sldVolume.DrawColor = _settings.DrawColor;
                 chkPlay.FlatAppearance.CheckedBackColor = _settings.SelectedColor;
                 chkLoop.FlatAppearance.CheckedBackColor = _settings.SelectedColor;
 
                 // Init the playback devices.
                 _nullPlayer = new();
-                _nullPlayer.ProgressChange += Player_ProgressChange;
+                _nullPlayer.StateChange += Player_StateChange;
                 _player = _nullPlayer;
 
                 try
                 {
                     _midiPlayer = new(_settings);
-                    _midiPlayer.ProgressChange += Player_ProgressChange;
+                    _midiPlayer.StateChange += Player_StateChange;
                 }
                 catch (Exception)
                 {
@@ -109,7 +109,7 @@ namespace ClipPlayer
                 try
                 {
                     _audioPlayer = new(_settings);
-                    _audioPlayer.ProgressChange += Player_ProgressChange;
+                    _audioPlayer.StateChange += Player_StateChange;
                 }
                 catch (Exception)
                 {
@@ -132,11 +132,11 @@ namespace ClipPlayer
                 {
                     // Hook up UI handlers.
                     chkPlay.CheckedChanged += (_, __) => { _ = chkPlay.Checked ? _player.Play() : _player.Stop(); };
-                    btnRewind.Click += (_, __) => { _player.Rewind(); progress.AddValue(0); };
+                    btnRewind.Click += (_, __) => { _player.Rewind(); progress.Value = 0; };
                     sldVolume.ValueChanged += (_, __) => { _player.Volume = sldVolume.Value; };
                     btnSettings.Click += Settings_Click;
-                    progress!.MouseDown += Progress_MouseDown;
-                    progress!.MouseMove += Progress_MouseMove;
+                    progress.MouseDown += Progress_MouseDown;
+                    progress.MouseMove += Progress_MouseMove;
 
                     // Drum channel selection.
                     cmbDrumChannel.BackColor = _settings.SelectedColor;
@@ -149,6 +149,8 @@ namespace ClipPlayer
                 }
 
                 // Go-go-go.
+                progress.Value = 0;
+
                 timer1.Interval = 50;
                 timer1.Tick += (sender, args) =>
                 {
@@ -157,15 +159,18 @@ namespace ClipPlayer
                         var len = _audioPlayer.Length.TotalMilliseconds;
                         var cur = _audioPlayer.Current.TotalMilliseconds;
                         var prog = cur * progress.Maximum / len;
-                        if (prog > 20)
+                        if (prog < 100)
                         {
-                            int xxx = 0;
+                            progress.Value = (int)prog;
                         }
-                        progress.AddValue(prog);
+                        else
+                        {
+
+                        }
                     }
                     else
                     {
-                        progress.AddValue(0);
+                        progress.Value = 0;
                     }
                 };
                 timer1.Enabled = true;
@@ -262,7 +267,7 @@ namespace ClipPlayer
                 switch (Path.GetExtension(_fn).ToLower())
                 {
                     case ".mid":
-                        if (_midiPlayer is null)// || !_midiPlayer.Valid)
+                        if (_midiPlayer is null)
                         {
                             _logger.Error("Invalid midi output device");
                             MessageBox.Show("Invalid midi output device");
@@ -337,26 +342,16 @@ namespace ClipPlayer
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        void Player_ProgressChange(object? sender, ProgressChangeEventArgs e)
+        void Player_StateChange(object? sender, StateChangeEventArgs e)
         {
             this.InvokeIfRequired(_ =>
             {
-                if (e.Error != "")
-                {
-                    _logger.Error($"Player error: {e.Error}");
-                    progress.AddValue(0);
-                    chkPlay.Checked = false;
-                    return; // early return!
-                }
-
                 switch (_player.State)
                 {
                     case RunState.Playing:
-                        progress.AddValue(e.Progress);
                         break;
 
                     case RunState.Stopped:
-                        progress.AddValue(e.Progress);
                         break;
 
                     case RunState.Complete:
@@ -367,7 +362,7 @@ namespace ClipPlayer
                         else
                         {
                             _player.Current = TimeSpan.Zero;
-                            progress.AddValue(0);
+                            progress.Value = 0;
                             if (chkLoop.Checked)
                             {
                                 _player.Play();
@@ -377,6 +372,12 @@ namespace ClipPlayer
                                 chkPlay.Checked = false;
                             }
                         }
+                        break;
+
+                    case RunState.Error:
+                        _logger.Error($"Player error: {e.Text}");
+                        progress.Value = 0;
+                        chkPlay.Checked = false;
                         break;
                 }
             });
@@ -396,6 +397,13 @@ namespace ClipPlayer
                 if (e.Error)
                 {
                     _logger.Warn($"Server error:{e.Message}");
+                }
+                else if (e.Message == _fn)
+                {
+                    // Don't try to reopen.
+                    _player.Rewind();
+                    progress.Value = 0;
+                    _player.Play();
                 }
                 else
                 {
@@ -473,7 +481,7 @@ namespace ClipPlayer
         /// </summary>
         void Progress_MouseDown(object? sender, MouseEventArgs e)
         {
-            progress.AddValue(e.X * 100 / progress.Width);
+            //progress.AddValue(e.X * 100 / progress.Width);
 
             TimeSpan ts = GetTimeFromMouse(e.X);
             _player.Current = ts;

@@ -18,7 +18,7 @@
         <SatelliteResourceLanguages>none</SatelliteResourceLanguages>
         <!-- <DefineConstants>DEBUG;TRACE</DefineConstants> -->
         <WarningLevel>4</WarningLevel>
-        <NoWarn>CS1591</NoWarn> 
+        <NoWarn>CS1591;CA1816</NoWarn> 
     
     </PropertyGroup>
 

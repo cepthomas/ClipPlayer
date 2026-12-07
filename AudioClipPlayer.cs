@@ -10,10 +10,6 @@ using Ephemera.NBagOfTricks;
 using Ephemera.AudioLib;
 
 
-// TODO1 WasapiPlayer implements IWavePosition. GetPosition() returns the number of bytes the device
-// has actually rendered (driven by the audio clock), which is not the same as the read position
-// of your source stream.
-
 namespace ClipPlayer
 {
     sealed class AudioClipPlayer : IPlayer
@@ -52,9 +48,6 @@ namespace ClipPlayer
             set { _afr?.CurrentTime = value < Length ? value : Length; }
         }
 
-        ///// <inheritdoc />
-        //public bool Valid { get { return _player is not null && _afr is not null; } }
-
         /// <inheritdoc />
         public double Volume
         {
@@ -65,10 +58,7 @@ namespace ClipPlayer
 
         #region Events
         /// <inheritdoc />
-        public event EventHandler<ProgressChangeEventArgs>? ProgressChange;
-
-        ///// <summary>Wave playing done.</summary>
-        //public event EventHandler<StoppedEventArgs>? PlaybackStopped;
+        public event EventHandler<StateChangeEventArgs>? StateChange;
         #endregion
 
         #region Lifecycle
@@ -101,8 +91,11 @@ namespace ClipPlayer
             //.WithMmcssThreadPriority("Pro Audio")
             //.WithCategory(AudioStreamCategory.Media)
 
-            _player.PlaybackStopped += Player_PlaybackStopped;
             _player.Volume = (float)_settings.Volume;
+            // TODO1 PlaybackStopped fires way after the clip data ends. 
+            // https://markheath.net/post/2011/5/19/naudio-and-playbackstopped-problem
+            // WasapiPlayer implements IWavePosition but this is slightly late too.
+            _player.PlaybackStopped += Player_PlaybackStopped;
         }
 
         /// <summary>
@@ -125,58 +118,11 @@ namespace ClipPlayer
             _afr?.Dispose();
 
             // Create input.
-            var afr = new AudioFileReader(fn);
-
-
-            //using var afr = new AudioFileReader(fn);
-            //// If sample rate doesn't match, create a resampled temp file.
-            //if (afr.WaveFormat.SampleRate != AudioLibConfig.SampleRate)
-            //{
-            //    var sprov = new WdlResamplingSampleProvider(afr, AudioLibConfig.SampleRate);
-
-            //    string tfn = $"_resampled_{Path.GetFileName(fn)}";
-            //    string tpath = _settings.TempPath != "" ? _settings.TempPath : Path.GetDirectoryName(fn)!;
-
-            //    WaveFileWriter.CreateWaveFile16(Path.Join(tpath, tfn), sprov);
-            //    _afr = new AudioFileReader(Path.Join(tpath, tfn));
-            //}
-            //else
-            //{
-            //    _afr = afr;
-            //}
-
-            _afr = afr;
+            _afr = new AudioFileReader(fn);
 
             Length = _afr.TotalTime;
 
-
-            // Run >>>>>>>>>>>>>>>
-            // Usage mirrors any other IWavePlayer: call Init with your source, Play to start, Stop to stop,
-            // and subscribe to PlaybackStopped to know when playback ends. If a SynchronizationContext
-            // is present when the player is constructed (e.g. on a UI thread), PlaybackStopped is raised
-            // on that context.
-            // using var audioFile = new AudioFileReader(fn);
-            // player.Init(audioFile);
-            // player.Play();
-            // while (player.PlaybackState == PlaybackState.Playing)
-            // {
-            //     System.Threading.Thread.Sleep(500);
-            // }
-
             _player.Init(_afr);
-            _afr.Position = 0; // rewind
-
-            //var schan = new SampleChannel(_afr, true);
-            //schan.PreVolumeMeter += SampleChannel_PreVolumeMeter;
-            //_provSwap.SetInput(schan);
-
-            //// orig
-            //// Create reader.
-            //var sampleChannel = new SampleChannel(_afr, false);
-            //sampleChannel.PreVolumeMeter += SampleChannel_PreVolumeMeter;
-            //var postVolumeMeter = new MeteringSampleProvider(sampleChannel);
-            ////postVolumeMeter.StreamVolume += PostVolumeMeter_StreamVolume;
-            //_waveOutSwapper.SetInput(postVolumeMeter);
 
             return ok;
         }
@@ -233,31 +179,21 @@ namespace ClipPlayer
         /// <param name="e"></param>
         void Player_PlaybackStopped(object? sender, StoppedEventArgs e)
         {
-            var evt = new ProgressChangeEventArgs() { Progress = 100 };
-            State = RunState.Complete;
+            var evt = new StateChangeEventArgs();
 
-            if (e.Exception is not null)
+            if (e.Exception is null) // normal
             {
-                evt.Error = e.Exception.Message;
-                evt.Progress = 0;
+                State = RunState.Complete;
+            }
+            else // error
+            {
+                State = RunState.Error;
+                evt.Text = e.Exception.Message;
             }
 
-            ProgressChange?.Invoke(this, evt);
+            evt.State = State;
+            StateChange?.Invoke(this, evt);
         }
-
-        ///// <summary>
-        ///// 
-        ///// </summary>
-        ///// <param name="sender"></param>
-        ///// <param name="e"></param>
-        //void SampleChannel_PreVolumeMeter(object? sender, StreamVolumeEventArgs e)
-        //{
-        //    int prog = 100 * (int)Current.TotalMilliseconds / (int)Length.TotalMilliseconds;
-        //    ProgressChange?.Invoke(this, new ProgressChangeEventArgs()
-        //    {
-        //        Progress = prog
-        //    });
-        //}
         #endregion
     }
 }

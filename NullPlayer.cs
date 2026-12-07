@@ -12,11 +12,9 @@ namespace ClipPlayer
 
         public double Volume { get; set; }
 
-        public bool Valid { get { return false; } }
-
         public TimeSpan Current { get; set; } = new TimeSpan();
 
-        public event EventHandler<ProgressChangeEventArgs>? ProgressChange;
+        public event EventHandler<StateChangeEventArgs>? StateChange;
 
         public bool OpenFile(string fn) { return true; }
 
@@ -24,7 +22,7 @@ namespace ClipPlayer
 
         public NullPlayer()
         {
-            ProgressChange?.Invoke(this, new() { Progress = 0 });
+            StateChange?.Invoke(this, new() { State = RunState.Stopped });
         }
 
         public RunState Play()

@@ -9,7 +9,7 @@ using Ephemera.NBagOfTricks;
 
 namespace ClipPlayer
 {
-    public enum RunState { Stopped, Playing, Complete }
+    public enum RunState { Stopped, Playing, Complete, Error }
 
     public class Common
     {
@@ -21,13 +21,13 @@ namespace ClipPlayer
     }
 
     /// <summary>Player has something to say or show.</summary>
-    public class ProgressChangeEventArgs_XX : EventArgs
+    public class StateChangeEventArgs : EventArgs
     {
-        /// <summary>0 -> 100 percent</summary>
-        public int Progress { get; set; } = 0;
+        /// <summary>What we be.</summary>
+        public RunState State { get; set; } = RunState.Stopped;
 
         /// <summary>Where we at.</summary>
-        public string Error { get; set; } = "";
+        public string Text { get; set; } = "";
     }
 
     interface IPlayer : IDisposable
@@ -44,11 +44,8 @@ namespace ClipPlayer
         /// <summary>Current volume.</summary>
         double Volume { get; set; }
 
-        ///// <summary>Are we good to go.</summary>
-        //bool Valid { get; }
-
         /// <summary>Something changed event.</summary>
-        event EventHandler<ProgressChangeEventArgs_XX> ProgressChange;
+        event EventHandler<StateChangeEventArgs> StateChange;
 
         /// <summary>Open playback file in player.</summary>
         bool OpenFile(string fn);

@@ -70,7 +70,7 @@ namespace ClipPlayer
 
         #region Events - interface implementation
         /// <inheritdoc />
-        public event EventHandler<ProgressChangeEventArgs>? ProgressChange;
+        public event EventHandler<StateChangeEventArgs>? StateChange;
         #endregion
 
         #region Lifecycle
@@ -259,12 +259,13 @@ namespace ClipPlayer
                 {
                     State = RunState.Complete;
                     _currentPosition = 0;
+                    StateChange?.Invoke(this, new() { State = State });
                 }
 
-                ProgressChange?.Invoke(this, new ProgressChangeEventArgs()
-                {
-                    Progress = _currentPosition < _length ? 100 * _currentPosition / _length : 100
-                });
+                //ProgressChange?.Invoke(this, new ProgressChangeEventArgs()
+                //{
+                //    Progress = _currentPosition < _length ? 100 * _currentPosition / _length : 100
+                //});
             }
         }
 
