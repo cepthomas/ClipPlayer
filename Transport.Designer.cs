@@ -59,7 +59,7 @@ namespace ClipPlayer
             sldVolume.Label = "";
             sldVolume.Location = new System.Drawing.Point(80, 4);
             sldVolume.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
-            sldVolume.Maximum = 10D;
+            sldVolume.Maximum = 2D;
             sldVolume.Minimum = 0D;
             sldVolume.Name = "sldVolume";
             sldVolume.Orientation = System.Windows.Forms.Orientation.Horizontal;

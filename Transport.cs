@@ -27,10 +27,10 @@ namespace ClipPlayer
         string _fn = "";
 
         /// <summary>Audio device.</summary>
-        readonly AudioClipPlayer _audioPlayer;// = new();
+        readonly AudioClipPlayer? _audioPlayer = null;
 
         /// <summary>Midi device.</summary>
-        readonly MidiClipPlayer _midiPlayer;// = new();
+        readonly MidiClipPlayer? _midiPlayer = null;
 
         /// <summary>Default device.</summary>
         readonly NullPlayer _nullPlayer = new();
@@ -51,7 +51,7 @@ namespace ClipPlayer
         readonly bool _valid = true;
 
         /// <summary>Dev.</summary>
-        readonly bool _debug = true;
+        readonly bool _debug = false;
         #endregion
 
         #region Lifecycle
@@ -154,9 +154,14 @@ namespace ClipPlayer
                 {
                     if (_audioPlayer is not null)
                     {
-                        var len = _audioPlayer.Length.Ticks;
-                        var cur = _audioPlayer.Current.Ticks;
-
+                        var len = _audioPlayer.Length.TotalMilliseconds;
+                        var cur = _audioPlayer.Current.TotalMilliseconds;
+                        var prog = cur * progress.Maximum / len;
+                        if (prog > 20)
+                        {
+                            int xxx = 0;
+                        }
+                        progress.AddValue(prog);
                     }
                     else
                     {
@@ -183,27 +188,24 @@ namespace ClipPlayer
         /// <param name="e"></param>
         protected override void OnLoad(EventArgs e)
         {
-            bool ok = true;
-
             if (_valid)
             {
                 // Go!
-                ok = OpenFile();
+                if (OpenFile())
+                {
+                    // Start listening for new app instances.
+                    _server = new Ipc.Server(Common.PipeName, Common.LogFileName);
+                    _server.Receive += Server_IpcReceive;
+                    _server.Start();
+                }
+                else
+                {
+                    // Bail out
+                    Environment.ExitCode = 1;
+                    Close();
+                }
             }
 
-            if (ok)
-            {
-                // Start listening for new app instances.
-                _server = new Ipc.Server(Common.PipeName, Common.LogFileName);
-                _server.Receive += Server_IpcReceive;
-                _server.Start();
-            }
-            else
-            {
-                // Bail out
-                Environment.ExitCode = 1;
-                Close();
-            }
             base.OnLoad(e);
         }
 
@@ -276,7 +278,7 @@ namespace ClipPlayer
                     case ".mp3":
                     case ".m4a":
                     case ".flac":
-                        if (_audioPlayer is null)// || !_audioPlayer.Valid)
+                        if (_audioPlayer is null)
                         {
                             _logger.Error("Invalid audio output device");
                             MessageBox.Show("Invalid audio output device");
@@ -304,7 +306,7 @@ namespace ClipPlayer
                         _logger.Info($"Open file:{_fn}");
                         _player.Volume = sldVolume.Value;
                         _player.Rewind();
-                        // Make it go.
+                        // Make it so.
                         chkPlay.Checked = true;
                     }
                     else
@@ -434,6 +436,7 @@ namespace ClipPlayer
                         break;
                 }
             }
+// public string TempPath { get; set; } = "";
 
             if (restart)
             {

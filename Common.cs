@@ -21,7 +21,7 @@ namespace ClipPlayer
     }
 
     /// <summary>Player has something to say or show.</summary>
-    public class ProgressChangeEventArgs : EventArgs
+    public class ProgressChangeEventArgs_XX : EventArgs
     {
         /// <summary>0 -> 100 percent</summary>
         public int Progress { get; set; } = 0;
@@ -48,7 +48,7 @@ namespace ClipPlayer
         //bool Valid { get; }
 
         /// <summary>Something changed event.</summary>
-        event EventHandler<ProgressChangeEventArgs> ProgressChange;
+        event EventHandler<ProgressChangeEventArgs_XX> ProgressChange;
 
         /// <summary>Open playback file in player.</summary>
         bool OpenFile(string fn);
