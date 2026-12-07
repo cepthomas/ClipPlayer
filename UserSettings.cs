@@ -65,11 +65,11 @@ namespace ClipPlayer
         [Editor(typeof(LatencyTypeEditor), typeof(UITypeEditor))]
         public int Latency { get; set; } = 200;
 
-        [DisplayName("Temp Path")]
-        [Description("Location for temp files. If empty use original file path.")]
-        [Browsable(true)]
-        [Editor(typeof(FolderNameEditor), typeof(UITypeEditor))]
-        public string TempPath { get; set; } = "";
+        // [DisplayName("Temp Path")]
+        // [Description("Location for temp files. If empty use original file path.")]
+        // [Browsable(true)]
+        // [Editor(typeof(FolderNameEditor), typeof(UITypeEditor))]
+        // public string TempPath { get; set; } = "";
         #endregion
 
         #region Persisted Non-editable Properties

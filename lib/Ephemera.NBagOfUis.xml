@@ -661,6 +661,26 @@
             </summary>
             <param name="e"></param>
         </member>
+        <member name="T:Ephemera.NBagOfUis.ProgressBarEx">
+            <summary>The standard ProgressBar ignores the ForeColor property - this is the fix.</summary>
+        </member>
+        <member name="P:Ephemera.NBagOfUis.ProgressBarEx.DrawColor">
+            <summary>Drawing the active elements of a control.</summary>
+        </member>
+        <member name="P:Ephemera.NBagOfUis.ProgressBarEx.Border">
+            <summary>Border width.</summary>
+        </member>
+        <member name="M:Ephemera.NBagOfUis.ProgressBarEx.#ctor">
+            <summary>
+            Build me one.
+            </summary>
+        </member>
+        <member name="M:Ephemera.NBagOfUis.ProgressBarEx.OnPaint(System.Windows.Forms.PaintEventArgs)">
+            <summary>
+            Draw me one.
+            </summary>
+            <param name="e"></param>
+        </member>
         <member name="T:Ephemera.NBagOfUis.PropertyGridEx">
             <summary>Extends the PropertyGrid to add some features.</summary>
         </member>

@@ -9,7 +9,7 @@ using Ephemera.NBagOfTricks;
 
 namespace ClipPlayer
 {
-    public enum RunState { Stopped, Playing, Complete, Error }
+    public enum RunState { Stopped, Playing, Paused, Complete, Error }
 
     public class Common
     {
@@ -58,6 +58,9 @@ namespace ClipPlayer
 
         /// <summary>Stop playback.</summary>
         RunState Stop();
+
+        /// <summary>Pause playback.</summary>
+        RunState Pause();
 
         /// <summary>Return to beginning.</summary>
         void Rewind();

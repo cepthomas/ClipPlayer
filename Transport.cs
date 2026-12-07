@@ -51,7 +51,7 @@ namespace ClipPlayer
         readonly bool _valid = true;
 
         /// <summary>Dev.</summary>
-        readonly bool _debug = false;
+        readonly bool _debug = true;
         #endregion
 
         #region Lifecycle
@@ -85,7 +85,7 @@ namespace ClipPlayer
                 _logger.Info("Transport started");
 
                 // Cosmetics.
-                progress.ForeColor = _settings.DrawColor; //TODO1 draws wrong color
+                progress.DrawColor = _settings.DrawColor;
                 sldVolume.DrawColor = _settings.DrawColor;
                 chkPlay.FlatAppearance.CheckedBackColor = _settings.SelectedColor;
                 chkLoop.FlatAppearance.CheckedBackColor = _settings.SelectedColor;
@@ -158,10 +158,27 @@ namespace ClipPlayer
                     {
                         var len = _audioPlayer.Length.TotalMilliseconds;
                         var cur = _audioPlayer.Current.TotalMilliseconds;
-                        var prog = cur * progress.Maximum / len;
+                        var prog = (int)(cur * progress.Maximum / len);
+
+                        if (prog != 0)
+                        {
+                            //_logger.Info($">>> prog:{prog} len:{len} cur:{cur}");
+
+                        }
+
+                        if (prog == 5)
+                        {
+                            //_logger.Info($"Hit 5 len:{len} cur:{cur}");
+                        }
+                        else if (prog == 100)
+                        {
+                            //_logger.Info($"Hit 100 len:{len} cur:{cur}");
+                        }
+
+
                         if (prog < 100)
                         {
-                            progress.Value = (int)prog;
+                            progress.Value = prog;
                         }
                         else
                         {
@@ -355,6 +372,13 @@ namespace ClipPlayer
                         break;
 
                     case RunState.Complete:
+
+                        //////////////////////////////////////////////////
+                        var len = _audioPlayer.Length.TotalMilliseconds;
+                        var cur = _audioPlayer.Current.TotalMilliseconds;
+                        _logger.Info($"Complete len:{len} cur:{cur}");
+
+
                         if (_settings.AutoClose)
                         {
                             Environment.Exit(Environment.ExitCode);

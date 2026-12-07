@@ -69,14 +69,14 @@ namespace ClipPlayer
         {
             _settings = settings;
 
-            // Housecleaning.
-            if (_settings.TempPath != "")
-            {
-                Directory.EnumerateFiles(_settings.TempPath, "_resampled_*.*").ForEach(f => File.Delete(f));
-            }
+            // // Housecleaning.
+            // if (_settings.TempPath != "")
+            // {
+            //     Directory.EnumerateFiles(_settings.TempPath, "_resampled_*.*").ForEach(f => File.Delete(f));
+            // }
 
             // Create output device.
-            _dev = AudioUtils_XXX.OpenDevice(_settings.WavOutDevice);
+            _dev = AudioUtils.OpenDevice(_settings.WavOutDevice);
 
             // Good to go. Init wasapi. https://naudio.github.io/NAudio/docs/WasapiPlayer.html
             _player = new WasapiPlayerBuilder()
@@ -92,7 +92,7 @@ namespace ClipPlayer
             //.WithCategory(AudioStreamCategory.Media)
 
             _player.Volume = (float)_settings.Volume;
-            // TODO1 PlaybackStopped fires way after the clip data ends. 
+// TODO1 PlaybackStopped fires way after the clip data ends. 
             // https://markheath.net/post/2011/5/19/naudio-and-playbackstopped-problem
             // WasapiPlayer implements IWavePosition but this is slightly late too.
             _player.PlaybackStopped += Player_PlaybackStopped;
@@ -136,7 +136,7 @@ namespace ClipPlayer
         /// <inheritdoc />
         public RunState Play()
         {
-            if (_afr is not null)//  Valid)
+            if (_afr is not null)
             {
                 _player.Play();
                 if (_player.PlaybackState == PlaybackState.Stopped || _player.PlaybackState == PlaybackState.Paused)
@@ -150,9 +150,10 @@ namespace ClipPlayer
         /// <inheritdoc />
         public RunState Stop()
         {
-            if (_afr is not null)//  Valid)
+            if (_afr is not null)
             {
                 _player.Stop();
+                
                 State = RunState.Stopped;
             }
             return State;
@@ -183,6 +184,8 @@ namespace ClipPlayer
 
             if (e.Exception is null) // normal
             {
+//                Debug.WriteLine($"Player_PlaybackStopped:{_player.GetPosition()}");
+
                 State = RunState.Complete;
             }
             else // error
@@ -190,6 +193,8 @@ namespace ClipPlayer
                 State = RunState.Error;
                 evt.Text = e.Exception.Message;
             }
+
+//            _afr.Position = 0;
 
             evt.State = State;
             StateChange?.Invoke(this, evt);
