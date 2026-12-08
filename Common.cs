@@ -23,8 +23,8 @@ namespace ClipPlayer
     /// <summary>Player has something to say or show.</summary>
     public class StateChangeEventArgs : EventArgs
     {
-        /// <summary>What we be.</summary>
-        public RunState State { get; set; } = RunState.Stopped;
+        // /// <summary>What we be.</summary>
+        // public RunState State { get; set; } = RunState.Stopped;
 
         /// <summary>Where we at.</summary>
         public string Text { get; set; } = "";
@@ -33,7 +33,7 @@ namespace ClipPlayer
     interface IPlayer : IDisposable
     {
         /// <summary>What are we doing right now.</summary>
-        RunState State { get; set; }
+        RunState State { get; }
 
         /// <summary>Total length.</summary>
         TimeSpan Length { get; }
@@ -54,18 +54,15 @@ namespace ClipPlayer
         string GetInfo();
 
         /// <summary>Start playback.</summary>
-        RunState Play();
+        void Play();
 
         /// <summary>Stop playback.</summary>
-        RunState Stop();
+        void Stop();
 
         /// <summary>Pause playback.</summary>
-        RunState Pause();
+        void Pause();
 
         /// <summary>Return to beginning.</summary>
         void Rewind();
-
-        /// <summary>Update settings.</summary>
-        void UpdateSettings();
     }
 }

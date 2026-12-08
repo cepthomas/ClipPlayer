@@ -72,6 +72,11 @@ namespace ClipPlayer
 
                 Icon = Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location);
 
+                if (!_debug)
+                {
+                    ClientSize = new(ClientSize.Width, rtbLog.Top);
+                }
+
                 sldVolume.Value = _settings.Volume;
                 var pos = _settings.FormGeometry;
                 Location = new(pos.X, pos.Y);
@@ -117,7 +122,7 @@ namespace ClipPlayer
                     _valid = false;
                 }
 
-                if (!_valid)
+                if (!_valid) TODO1 do like Wavicler? force edit
                 {
                     // Disable everything except settings button.
                     sldVolume.Enabled = false;
@@ -131,8 +136,8 @@ namespace ClipPlayer
                 else
                 {
                     // Hook up UI handlers.
-                    chkPlay.CheckedChanged += (_, __) => { _ = chkPlay.Checked ? _player.Play() : _player.Stop(); };
-                    btnRewind.Click += (_, __) => { _player.Rewind(); progress.Value = 0; };
+                    chkPlay.CheckedChanged += (_, __) => { if (chkPlay.Checked) _player.Play(); else _player.Pause(); };
+                    btnRewind.Click += (_, __) => { _player.Rewind(); };
                     sldVolume.ValueChanged += (_, __) => { _player.Volume = sldVolume.Value; };
                     btnSettings.Click += Settings_Click;
                     progress.MouseDown += Progress_MouseDown;
@@ -144,58 +149,24 @@ namespace ClipPlayer
                     {
                         cmbDrumChannel.Items.Add($"{i + 1}");
                     }
-                    cmbDrumChannel.SelectedIndexChanged += (_, __) => { _midiPlayer?.DrumChannel = cmbDrumChannel.SelectedIndex + 1; };
                     cmbDrumChannel.SelectedIndex = MidiDefs.DEFAULT_DRUM_CHANNEL - 1;
+                    cmbDrumChannel.SelectedIndexChanged += (_, __) => { _midiPlayer?.DrumChannel = cmbDrumChannel.SelectedIndex + 1; };
                 }
 
                 // Go-go-go.
-                progress.Value = 0;
-
                 timer1.Interval = 50;
                 timer1.Tick += (sender, args) =>
                 {
-                    if (_audioPlayer is not null)
+                    int prog = 0;
+                    if (_player is not null)
                     {
-                        var len = _audioPlayer.Length.TotalMilliseconds;
-                        var cur = _audioPlayer.Current.TotalMilliseconds;
-                        var prog = (int)(cur * progress.Maximum / len);
-
-                        if (prog != 0)
-                        {
-                            //_logger.Info($">>> prog:{prog} len:{len} cur:{cur}");
-
-                        }
-
-                        if (prog == 5)
-                        {
-                            //_logger.Info($"Hit 5 len:{len} cur:{cur}");
-                        }
-                        else if (prog == 100)
-                        {
-                            //_logger.Info($"Hit 100 len:{len} cur:{cur}");
-                        }
-
-
-                        if (prog < 100)
-                        {
-                            progress.Value = prog;
-                        }
-                        else
-                        {
-
-                        }
+                        prog = (int)(_player.Current.TotalMilliseconds * progress.Maximum /
+                         _player.Length.TotalMilliseconds);
                     }
-                    else
-                    {
-                        progress.Value = 0;
-                    }
+                    // TODO?? file reader is ahead of the UI but shouldn't exceed 100%.
+                    if (prog <= 100) { progress.Value = prog; }
                 };
                 timer1.Enabled = true;
-
-                if (!_debug)
-                {
-                    ClientSize = new(ClientSize.Width, rtbLog.Top);
-                }
             }
             catch (Exception ex)
             {
@@ -368,25 +339,20 @@ namespace ClipPlayer
                     case RunState.Playing:
                         break;
 
+                    case RunState.Paused:
+                        break;
+
                     case RunState.Stopped:
                         break;
 
                     case RunState.Complete:
-
-                        //////////////////////////////////////////////////
-                        var len = _audioPlayer.Length.TotalMilliseconds;
-                        var cur = _audioPlayer.Current.TotalMilliseconds;
-                        _logger.Info($"Complete len:{len} cur:{cur}");
-
-
                         if (_settings.AutoClose)
                         {
                             Environment.Exit(Environment.ExitCode);
                         }
                         else
                         {
-                            _player.Current = TimeSpan.Zero;
-                            progress.Value = 0;
+                            _player.Rewind();
                             if (chkLoop.Checked)
                             {
                                 _player.Play();
@@ -400,7 +366,7 @@ namespace ClipPlayer
 
                     case RunState.Error:
                         _logger.Error($"Player error: {e.Text}");
-                        progress.Value = 0;
+                        _player.Rewind();
                         chkPlay.Checked = false;
                         break;
                 }
@@ -426,7 +392,6 @@ namespace ClipPlayer
                 {
                     // Don't try to reopen.
                     _player.Rewind();
-                    progress.Value = 0;
                     _player.Play();
                 }
                 else
@@ -468,7 +433,6 @@ namespace ClipPlayer
                         break;
                 }
             }
-// public string TempPath { get; set; } = "";
 
             if (restart)
             {
@@ -505,8 +469,6 @@ namespace ClipPlayer
         /// </summary>
         void Progress_MouseDown(object? sender, MouseEventArgs e)
         {
-            //progress.AddValue(e.X * 100 / progress.Width);
-
             TimeSpan ts = GetTimeFromMouse(e.X);
             _player.Current = ts;
             Invalidate();

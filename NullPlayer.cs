@@ -6,7 +6,7 @@ namespace ClipPlayer
     /// <summary>Default player that doesn't do anything.</summary>
     public class NullPlayer : IPlayer
     {
-        public RunState State { get; set; } = RunState.Stopped;
+        public RunState State { get; private set; } = RunState.Stopped;
 
         public TimeSpan Length { get; } = new TimeSpan();
 
@@ -20,22 +20,13 @@ namespace ClipPlayer
 
         public string GetInfo() { return "Big dummy"; }
 
-        public NullPlayer()
-        {
-            StateChange?.Invoke(this, new() { State = RunState.Stopped });
-        }
+        public NullPlayer() { StateChange?.Invoke(this, new()); }
 
-        public RunState Play()
-        {
-            State = RunState.Playing;
-            return State;
-        }
+        public void Play() { State = RunState.Playing; }
 
-        public RunState Stop()
-        {
-            State = RunState.Stopped;
-            return State;
-        }
+        public void Stop() { State = RunState.Stopped; }
+
+        public void Pause() { State = RunState.Paused; }
 
         public void Rewind() { }
 

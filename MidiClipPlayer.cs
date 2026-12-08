@@ -44,16 +44,13 @@ namespace ClipPlayer
 
         #region Properties - interface implementation
         /// <inheritdoc />
-        public RunState State { get; set; } = RunState.Stopped;
+        public RunState State { get; private set; } = RunState.Stopped;
 
         /// <inheritdoc />
         public TimeSpan Length { get { return new TimeSpan(0, 0, 0, 0, (int)(_length * _msecPerSubbeat)); } }
 
         /// <inheritdoc />
         public double Volume { get; set; }
-
-        ///// <inheritdoc />
-        //public bool Valid { get { return _mout is not null; } }
 
         /// <inheritdoc />
         public TimeSpan Current
@@ -81,8 +78,6 @@ namespace ClipPlayer
         {
             MM = new();
             _mout = MM.OpenMidiOutput(settings.MidiDeviceName, MidiDefs.ALL_CHANNEL, "ALL");
-            //try { _mout = MM.OpenMidiOutput(settings.MidiDeviceName, MidiDefs.ALL_CHANNEL, "ALL"); }
-            //catch { }
         }
 
         /// <summary> 
@@ -167,29 +162,30 @@ namespace ClipPlayer
         }
 
         /// <inheritdoc />
-        public RunState Play()
+        public void Play()
         {
             State = RunState.Playing;
-            return State;
         }
 
         /// <inheritdoc />
-        public RunState Stop()
+        public void Stop()
         {
             MM.KillAll();
             State = RunState.Stopped;
-            return State;
+            Rewind();
+        }
+
+        /// <inheritdoc />
+        public void Pause()
+        {
+            MM.KillAll();
+            State = RunState.Paused;
         }
 
         /// <inheritdoc />
         public void Rewind()
         {
             _currentPosition = 0;
-        }
-
-        /// <inheritdoc />
-        public void UpdateSettings()
-        {
         }
         #endregion
 
@@ -258,14 +254,9 @@ namespace ClipPlayer
                 if (_currentPosition >= _length)
                 {
                     State = RunState.Complete;
-                    _currentPosition = 0;
-                    StateChange?.Invoke(this, new() { State = State });
+                    Rewind();
+                    StateChange?.Invoke(this, new());
                 }
-
-                //ProgressChange?.Invoke(this, new ProgressChangeEventArgs()
-                //{
-                //    Progress = _currentPosition < _length ? 100 * _currentPosition / _length : 100
-                //});
             }
         }
 

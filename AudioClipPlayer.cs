@@ -34,14 +34,20 @@ namespace ClipPlayer
         double _volume = 0.5;
         #endregion
 
-        #region Properties
+        #region Properties - interface implementation
         /// <inheritdoc />
-        public RunState State { get; set; } = RunState.Stopped;
+        public RunState State { get; private set; } = RunState.Stopped;
 
         /// <inheritdoc />
         public TimeSpan Length { get; private set; } = TimeSpan.Zero;
 
         /// <inheritdoc />
+        /// <remarks>
+        /// Note that this is somewhat inaccurate (esp for small values) but is
+        /// good enough for UI progress. Sample accurate progress requires fussing with
+        /// player.GetPosition() and player.OutputWaveFormat.AverageBytesPerSecond.
+        /// https://markheath.net/post/2011/5/19/naudio-and-playbackstopped-problem
+        /// </remarks>
         public TimeSpan Current
         {
             get { return _afr is null ? new() : _afr.CurrentTime; }
@@ -56,7 +62,7 @@ namespace ClipPlayer
         }
         #endregion
 
-        #region Events
+        #region Events - interface implementation
         /// <inheritdoc />
         public event EventHandler<StateChangeEventArgs>? StateChange;
         #endregion
@@ -68,12 +74,6 @@ namespace ClipPlayer
         public AudioClipPlayer(UserSettings settings)
         {
             _settings = settings;
-
-            // // Housecleaning.
-            // if (_settings.TempPath != "")
-            // {
-            //     Directory.EnumerateFiles(_settings.TempPath, "_resampled_*.*").ForEach(f => File.Delete(f));
-            // }
 
             // Create output device.
             _dev = AudioUtils.OpenDevice(_settings.WavOutDevice);
@@ -92,9 +92,6 @@ namespace ClipPlayer
             //.WithCategory(AudioStreamCategory.Media)
 
             _player.Volume = (float)_settings.Volume;
-// TODO1 PlaybackStopped fires way after the clip data ends. 
-            // https://markheath.net/post/2011/5/19/naudio-and-playbackstopped-problem
-            // WasapiPlayer implements IWavePosition but this is slightly late too.
             _player.PlaybackStopped += Player_PlaybackStopped;
         }
 
@@ -103,6 +100,7 @@ namespace ClipPlayer
         /// </summary>
         public void Dispose()
         {
+            _player.Stop();
             _player.Dispose();
             _afr?.Dispose();
         }
@@ -128,35 +126,27 @@ namespace ClipPlayer
         }
 
         /// <inheritdoc />
-        public string GetInfo()
+        public void Play()
         {
-            return Length.ToString(@"mm\:ss\.fff");
+            _player.Play();
+            State = RunState.Playing;
         }
 
         /// <inheritdoc />
-        public RunState Play()
+        public void Stop()
         {
-            if (_afr is not null)
-            {
-                _player.Play();
-                if (_player.PlaybackState == PlaybackState.Stopped || _player.PlaybackState == PlaybackState.Paused)
-                {
-                    State = RunState.Playing;
-                }
-            }
-            return State;
+            // Set state first so callback knows reason.
+            State = RunState.Stopped;
+            _player.Stop();
+            Rewind();
         }
 
         /// <inheritdoc />
-        public RunState Stop()
+        public void Pause()
         {
-            if (_afr is not null)
-            {
-                _player.Stop();
-                
-                State = RunState.Stopped;
-            }
-            return State;
+            // Set state first so callback knows reason.
+            State = RunState.Paused;
+            _player.Pause();
         }
 
         /// <inheritdoc />
@@ -166,15 +156,18 @@ namespace ClipPlayer
         }
 
         /// <inheritdoc />
-        public void UpdateSettings()
+        public string GetInfo()
         {
-            // nada
+            return Length.ToString(@"mm\:ss\.fff");
         }
         #endregion
 
         #region Event Handlers
         /// <summary>
-        /// Usually end of file but could be error.
+        /// Happens at:
+        ///   - end of file
+        ///   - pause() or stop()
+        ///   - playback error
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
@@ -182,22 +175,50 @@ namespace ClipPlayer
         {
             var evt = new StateChangeEventArgs();
 
-            if (e.Exception is null) // normal
+            switch (State, e.Exception)
             {
-//                Debug.WriteLine($"Player_PlaybackStopped:{_player.GetPosition()}");
+                case (_, not null):
+                    State = RunState.Error;
+                    evt.Text = e.Exception.Message;
+                    StateChange?.Invoke(this, evt);
+                    break;
 
-                State = RunState.Complete;
+                case (RunState.Paused, null):
+                    // don't notify
+                    break;
+
+                case (_, null):
+                    // _afr.Position = 0;
+                    // notify
+                    State = RunState.Complete;
+                    StateChange?.Invoke(this, evt);
+                break;
+
+
             }
-            else // error
-            {
-                State = RunState.Error;
-                evt.Text = e.Exception.Message;
-            }
 
-//            _afr.Position = 0;
+            // if (e.Exception is null) // normal
+            // {
+            //     // Debug.WriteLine($"Player_PlaybackStopped:{_player.GetPosition()}");
 
-            evt.State = State;
-            StateChange?.Invoke(this, evt);
+            //     if (State == RunState.Paused)
+            //     {
+            //         // don't notify
+            //     }
+            //     else
+            //     {
+            //         // _afr.Position = 0;
+            //         // notify
+            //         State = RunState.Complete;
+            //         StateChange?.Invoke(this, evt);
+            //     }
+            // }
+            // else // error
+            // {
+            //     State = RunState.Error;
+            //     evt.Text = e.Exception.Message;
+            //     StateChange?.Invoke(this, evt);
+            // }
         }
         #endregion
     }
