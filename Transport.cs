@@ -122,7 +122,7 @@ namespace ClipPlayer
                     _valid = false;
                 }
 
-                if (!_valid) TODO1 do like Wavicler? force edit
+                if (!_valid) // TODO2 do like Wavicler? force edit
                 {
                     // Disable everything except settings button.
                     sldVolume.Enabled = false;
