@@ -35,8 +35,8 @@ namespace ClipPlayer
         #endregion
 
         #region Properties - interface implementation
-        /// <inheritdoc />
-        public RunState State { get; private set; } = RunState.Stopped;
+        // /// <inheritdoc />
+        // public RunState State { get; private set; } = RunState.Stopped;
 
         /// <inheritdoc />
         public TimeSpan Length { get; private set; } = TimeSpan.Zero;
@@ -64,7 +64,7 @@ namespace ClipPlayer
 
         #region Events - interface implementation
         /// <inheritdoc />
-        public event EventHandler<StateChangeEventArgs>? StateChange;
+        public event EventHandler<PlayerEventArgs>? PlayerEvent;
         #endregion
 
         #region Lifecycle
@@ -129,14 +129,14 @@ namespace ClipPlayer
         public void Play()
         {
             _player.Play();
-            State = RunState.Playing;
+            //State = RunState.Playing;
         }
 
         /// <inheritdoc />
         public void Stop()
         {
             // Set state first so callback knows reason.
-            State = RunState.Stopped;
+            //State = RunState.Stopped;
             _player.Stop();
             Rewind();
         }
@@ -145,7 +145,7 @@ namespace ClipPlayer
         public void Pause()
         {
             // Set state first so callback knows reason.
-            State = RunState.Paused;
+            //State = RunState.Paused;
             _player.Pause();
         }
 
@@ -173,29 +173,45 @@ namespace ClipPlayer
         /// <param name="e"></param>
         void Player_PlaybackStopped(object? sender, StoppedEventArgs e)
         {
-            var evt = new StateChangeEventArgs();
+            var evt = new PlayerEventArgs();
 
-            switch (State, e.Exception)
+            if (e.Exception is not null)
             {
-                case (_, not null):
-                    State = RunState.Error;
-                    evt.Text = e.Exception.Message;
-                    StateChange?.Invoke(this, evt);
-                    break;
-
-                case (RunState.Paused, null):
-                    // don't notify
-                    break;
-
-                case (_, null):
-                    // _afr.Position = 0;
-                    // notify
-                    State = RunState.Complete;
-                    StateChange?.Invoke(this, evt);
-                break;
-
-
+                evt.Event = SmEvent.Error;
+                evt.Text = e.Exception.Message;
+                PlayerEvent?.Invoke(this, evt);
             }
+            else if (_afr.Position >= _afr.Length - 1)
+            {
+                // _afr.Position = 0;
+                // Done, notify
+                evt.Event = SmEvent.Complete;
+                PlayerEvent?.Invoke(this, evt);
+            }
+            else
+            {
+                // Paused, don't notify.
+            }
+
+            //switch (State, e.Exception)
+            //{
+            //    case (_, not null):
+            //        evt.Event = SmEvent.Error;
+            //        evt.Text = e.Exception.Message;
+            //        PlayerEvent?.Invoke(this, evt);
+            //        break;
+
+            //    case (RunState.Paused, null):
+            //        // don't notify
+            //        break;
+
+            //    case (_, null):
+            //        // _afr.Position = 0;
+            //        // notify
+            //        State = RunState.Complete;
+            //        PlayerEvent?.Invoke(this, evt);
+            //        break;
+            //}
 
             // if (e.Exception is null) // normal
             // {

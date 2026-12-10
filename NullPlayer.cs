@@ -6,7 +6,7 @@ namespace ClipPlayer
     /// <summary>Default player that doesn't do anything.</summary>
     public class NullPlayer : IPlayer
     {
-        public RunState State { get; private set; } = RunState.Stopped;
+        SmState _state = SmState.Stopped;
 
         public TimeSpan Length { get; } = new TimeSpan();
 
@@ -14,19 +14,19 @@ namespace ClipPlayer
 
         public TimeSpan Current { get; set; } = new TimeSpan();
 
-        public event EventHandler<StateChangeEventArgs>? StateChange;
+        public event EventHandler<PlayerEventArgs>? PlayerEvent;
 
         public bool OpenFile(string fn) { return true; }
 
         public string GetInfo() { return "Big dummy"; }
 
-        public NullPlayer() { StateChange?.Invoke(this, new()); }
+        public NullPlayer() { PlayerEvent?.Invoke(this, new()); }
 
-        public void Play() { State = RunState.Playing; }
+        public void Play() { _state = SmState.Playing; }
 
-        public void Stop() { State = RunState.Stopped; }
+        public void Stop() { _state = SmState.Stopped; }
 
-        public void Pause() { State = RunState.Paused; }
+        public void Pause() { _state = SmState.Paused; }
 
         public void Rewind() { }
 

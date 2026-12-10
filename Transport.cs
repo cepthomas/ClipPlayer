@@ -14,6 +14,16 @@ using Ephemera.NBagOfUis;
 
 namespace ClipPlayer
 {
+
+    //#region Types
+    ///// <summary>State machine state.</summary>
+    //public enum SmState { Stopped, Playing, Paused, Complete, Error }
+
+    ///// <summary>State machine input.</summary>
+    //public enum SmEvent { Stop, Play, Rewind, Complete }
+    //#endregion
+
+
     public partial class Transport : Form
     {
         #region Fields
@@ -41,7 +51,7 @@ namespace ClipPlayer
         /// <summary>Listen for new instances.</summary>
         Ipc.Server? _server;
 
-        // /// <summary>My multiprocess logger for debug.</summary>
+        // /// <summary>Multiprocess logger for debug.</summary>
         // readonly NBagOfTricks.SimpleIpc.MpLog _log = new(Common.LogFileName, "TRNS");
 
         /// <summary>For tracking mouse moves.</summary>
@@ -97,13 +107,13 @@ namespace ClipPlayer
 
                 // Init the playback devices.
                 _nullPlayer = new();
-                _nullPlayer.StateChange += Player_StateChange;
+                _nullPlayer.PlayerEvent += Player_Event;
                 _player = _nullPlayer;
 
                 try
                 {
                     _midiPlayer = new(_settings);
-                    _midiPlayer.StateChange += Player_StateChange;
+                    _midiPlayer.PlayerEvent += Player_Event;
                 }
                 catch (Exception)
                 {
@@ -114,7 +124,7 @@ namespace ClipPlayer
                 try
                 {
                     _audioPlayer = new(_settings);
-                    _audioPlayer.StateChange += Player_StateChange;
+                    _audioPlayer.PlayerEvent += Player_Event;
                 }
                 catch (Exception)
                 {
@@ -239,6 +249,117 @@ namespace ClipPlayer
         }
         #endregion
 
+
+
+
+        /// <summary>Current state.</summary>
+        SmState _state = SmState.Stopped;
+
+        ////////////////// To add /////////////////////////
+        ToolStripButton btnPlay = new();
+        ToolStripButton btnLoop = new();
+
+        void Stop() { }
+        void Play() { }
+        void Rewind() { }
+        void Play_Click(object? sender, EventArgs e) { }
+
+
+
+
+        /// <summary>
+        /// General state machine.
+        /// </summary>
+        void UpdateState(SmEvent @event)
+        {
+            // Unhook. TODO1 better??
+            btnPlay.CheckedChanged -= Play_Click;
+
+            switch (@event, _state)
+            {
+                case (SmEvent.Stop, _):
+                    btnPlay.Checked = false;
+                    Stop();
+                    break;
+
+                case (SmEvent.Play, _):
+                    btnPlay.Checked = true;
+                    Play();
+                    break;
+
+                case (SmEvent.Rewind, _):
+                    Rewind();
+                    break;
+
+                case (SmEvent.Complete, _):
+                    Rewind();
+                    if (btnLoop.Checked)
+                    {
+                        btnPlay.Checked = true;
+                        Play();
+                    }
+                    else
+                    {
+                        btnPlay.Checked = false;
+                        Stop();
+                    }
+                    break;
+
+                case (_, _):
+                    _state = SmState.Error;
+                    _logger.Error("Well, that shouldn't happen!");
+                    break;
+            }
+
+            // Rehook.
+            btnPlay.CheckedChanged += Play_Click;
+        }
+
+        //void Player_Event(object? sender, PlayerEventArgs e)
+        //{
+        //    this.InvokeIfRequired(_ =>
+        //    {
+        //        switch (_player.State)
+        //        {
+        //            case RunState.Playing:
+        //                break;
+
+        //            case RunState.Paused:
+        //                break;
+
+        //            case RunState.Stopped:
+        //                break;
+
+        //            case RunState.Complete:
+        //                if (_settings.AutoClose)
+        //                {
+        //                    Environment.Exit(Environment.ExitCode);
+        //                }
+        //                else
+        //                {
+        //                    _player.Rewind();
+        //                    if (chkLoop.Checked)
+        //                    {
+        //                        _player.Play();
+        //                    }
+        //                    else
+        //                    {
+        //                        chkPlay.Checked = false;
+        //                    }
+        //                }
+        //                break;
+
+        //            case RunState.Error:
+        //                _logger.Error($"Player error: {e.Text}");
+        //                _player.Rewind();
+        //                chkPlay.Checked = false;
+        //                break;
+        //        }
+        //    });
+        //}
+
+
+
         #region Play file
         /// <summary>
         /// Open the file to play. Caller has already set _fn to requested file name.
@@ -330,46 +451,48 @@ namespace ClipPlayer
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        void Player_StateChange(object? sender, StateChangeEventArgs e)
+        void Player_Event(object? sender, PlayerEventArgs e)
         {
             this.InvokeIfRequired(_ =>
             {
-                switch (_player.State)
-                {
-                    case RunState.Playing:
-                        break;
+                UpdateState(e.Event);
 
-                    case RunState.Paused:
-                        break;
+                //switch (_player.State)
+                //{
+                //    case RunState.Playing:
+                //        break;
 
-                    case RunState.Stopped:
-                        break;
+                //    case RunState.Paused:
+                //        break;
 
-                    case RunState.Complete:
-                        if (_settings.AutoClose)
-                        {
-                            Environment.Exit(Environment.ExitCode);
-                        }
-                        else
-                        {
-                            _player.Rewind();
-                            if (chkLoop.Checked)
-                            {
-                                _player.Play();
-                            }
-                            else
-                            {
-                                chkPlay.Checked = false;
-                            }
-                        }
-                        break;
+                //    case RunState.Stopped:
+                //        break;
 
-                    case RunState.Error:
-                        _logger.Error($"Player error: {e.Text}");
-                        _player.Rewind();
-                        chkPlay.Checked = false;
-                        break;
-                }
+                //    case RunState.Complete:
+                //        if (_settings.AutoClose)
+                //        {
+                //            Environment.Exit(Environment.ExitCode);
+                //        }
+                //        else
+                //        {
+                //            _player.Rewind();
+                //            if (chkLoop.Checked)
+                //            {
+                //                _player.Play();
+                //            }
+                //            else
+                //            {
+                //                chkPlay.Checked = false;
+                //            }
+                //        }
+                //        break;
+
+                //    case RunState.Error:
+                //        _logger.Error($"Player error: {e.Text}");
+                //        _player.Rewind();
+                //        chkPlay.Checked = false;
+                //        break;
+                //}
             });
         }
         #endregion
@@ -443,7 +566,7 @@ namespace ClipPlayer
         }
         #endregion
 
-        #region Private functions
+        #region Misc functions
         /// <summary>
         /// Show log events.
         /// </summary>

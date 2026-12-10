@@ -9,8 +9,6 @@ using Ephemera.NBagOfTricks;
 
 namespace ClipPlayer
 {
-    public enum RunState { Stopped, Playing, Paused, Complete, Error }
-
     public class Common
     {
         /// <summary>Client/server comm id.</summary>
@@ -20,20 +18,28 @@ namespace ClipPlayer
         public static string LogFileName { get { return MiscUtils.GetAppDataDir("ClipPlayer", "Ephemera") + @"\mplog.txt"; } }
     }
 
-    /// <summary>Player has something to say or show.</summary>
-    public class StateChangeEventArgs : EventArgs
-    {
-        // /// <summary>What we be.</summary>
-        // public RunState State { get; set; } = RunState.Stopped;
+    #region Types
+    /// <summary>State machine state.</summary>
+    public enum SmState { Stopped, Playing, Paused, Complete, Error }
 
-        /// <summary>Where we at.</summary>
-        public string Text { get; set; } = "";
+    /// <summary>State machine input.</summary>
+    public enum SmEvent { Stop, Play, Rewind, Complete, Error }
+
+    /// <summary>Player has something to say or show.</summary>
+    public class PlayerEventArgs : EventArgs
+    {
+        /// <summary>What we be.</summary>
+        public SmEvent Event { get; set; } = SmEvent.Stop;
+
+        /// <summary>Optional info/error.</summary>
+        public string? Text { get; set; } = null;
     }
+    #endregion
 
     interface IPlayer : IDisposable
     {
-        /// <summary>What are we doing right now.</summary>
-        RunState State { get; }
+        // /// <summary>What are we doing right now.</summary>
+        // RunState State { get; }
 
         /// <summary>Total length.</summary>
         TimeSpan Length { get; }
@@ -45,7 +51,7 @@ namespace ClipPlayer
         double Volume { get; set; }
 
         /// <summary>Something changed event.</summary>
-        event EventHandler<StateChangeEventArgs> StateChange;
+        event EventHandler<PlayerEventArgs>? PlayerEvent;
 
         /// <summary>Open playback file in player.</summary>
         bool OpenFile(string fn);
