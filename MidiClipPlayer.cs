@@ -61,7 +61,7 @@ namespace ClipPlayer
         #endregion
 
         #region Properties - other
-        /// <summary>Some midi files have drums on a different channel so allow the user to re-map.</summary>
+        /// <summary>TODO1 doesn't work?? Some midi files have drums on a different channel so allow the user to re-map.</summary>
         public int DrumChannel { get; set; } = MidiDefs.DEFAULT_DRUM_CHANNEL;
         #endregion
 
