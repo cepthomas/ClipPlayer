@@ -7,6 +7,7 @@ using System.IO.Pipes;
 using System.Text;
 using System.Resources;
 using System.Threading;
+using Ephemera.NBagOfTricks;
 
 
 namespace ClipPlayer
@@ -25,7 +26,10 @@ namespace ClipPlayer
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
-            var _log = new Ipc.MpLog(Common.LogFileName, "MAIN");
+            // Set this to enable logging.
+            // Ipc.MpLog.FileName = MiscUtils.GetAppDataDir("ClipPlayer", "Ephemera") + @"\mplog.txt";
+
+            var _log = Ipc.MpLog.Create("MAIN");
 
             if (args.Length > 0)
             {
@@ -34,41 +38,41 @@ namespace ClipPlayer
                 var pname = proc.ProcessName;
                 var procs = Process.GetProcessesByName(pname);
 
-                _log.Write($"num-procs:{procs.Length} pid:{proc.Id} arg-fn:{fn}");
+                _log?.Write($"num-procs:{procs.Length} pid:{proc.Id} arg-fn:{fn}");
 
                 // Ensure only one playing at a time.
                 if (procs.Length == 1)
                 {
-                    _log.Write($"===== main thread enter {DateTime.Now}");
+                    _log?.Write($"===== main thread enter {DateTime.Now}");
 
                     // I'm the first, start normally by passing the file name.
                     Application.EnableVisualStyles();
                     Application.SetCompatibleTextRenderingDefault(false);
                     Application.Run(new Transport(fn));
-                    _log.Write($"main thread exit");
+                    _log?.Write($"main thread exit");
                 }
                 else
                 {
                     // If this is the second instance, alert the primary by connecting and sending the new file name.
-                    _log.Write($"sub thread enter");
+                    _log?.Write($"sub thread enter");
 
-                    Ipc.Client client = new(Common.PipeName, Common.LogFileName);
+                    Ipc.Client client = new();// PipeName, LogFileName);
                     var res = client.Send(fn, 1000);
 
                     switch (res)
                     {
-                        case Ipc.ClientStatus.Error:
-                            _log.Write($"Client error:{client.Error}", true);
+                        case Ipc.Client.ClientStatus.Error:
+                            _log?.Write($"Client error:{client.Error}", true);
                             MessageBox.Show(client.Error, "Error!");
                             break;
 
-                        case Ipc.ClientStatus.Timeout:
-                            _log.Write($"Client timeout", true);
+                        case Ipc.Client.ClientStatus.Timeout:
+                            _log?.Write($"Client timeout", true);
                             MessageBox.Show("Timeout!");
                             break;
                     }
 
-                    _log.Write($"sub thread exit {res}");
+                    _log?.Write($"sub thread exit {res}");
                 }
             }
             else
@@ -77,6 +81,9 @@ namespace ClipPlayer
             }
         }
 
+        /// <summary>Totally unexpected.</summary>
+        /// <param name="ex"></param>
+        /// <param name="type"></param>
         static void HandleException(Exception ex, string type)
         {
             MessageBox.Show(ex.ToString(), type);

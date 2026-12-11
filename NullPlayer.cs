@@ -6,8 +6,6 @@ namespace ClipPlayer
     /// <summary>Default player that doesn't do anything.</summary>
     public class NullPlayer : IPlayer
     {
-        SmState _state = SmState.Stopped;
-
         public TimeSpan Length { get; } = new TimeSpan();
 
         public double Volume { get; set; }
@@ -22,11 +20,11 @@ namespace ClipPlayer
 
         public NullPlayer() { PlayerEvent?.Invoke(this, new()); }
 
-        public void Play() { _state = SmState.Playing; }
+        public void Play() { }
 
-        public void Stop() { _state = SmState.Stopped; }
+        public void Stop() { }
 
-        public void Pause() { _state = SmState.Paused; }
+        public void Pause() { }
 
         public void Rewind() { }
 

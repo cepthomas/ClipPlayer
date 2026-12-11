@@ -59,15 +59,10 @@ namespace ClipPlayer.Ipc
         /// <summary>
         /// Constructor.
         /// </summary>
-        /// <param name="pipeName">Identifier.</param>
-        /// <param name="logfn">Optional.</param>
-        public Server(string pipeName, string? logfn)
+        public Server()
         {
-            _pipeName = pipeName;
-            if (logfn is not null)
-            {
-                _log = new(logfn, "SERVER");
-            }
+            _pipeName = Defs.PIPE_NAME;
+            _log = MpLog.Create("SERVER");
         }
 
         /// <summary>
@@ -250,15 +245,11 @@ namespace ClipPlayer.Ipc
     #endregion
 
     #region Client
-
-    /// <summary>Possible outcomes.</summary>
-    public enum ClientStatus { Ok, Timeout, Error }
-
     /// <summary>Companion client to server. This runs in a new process.</summary>
     public class Client
     {
-        /// <summary>Pipe name.</summary>
-        readonly string _pipeName;
+        /// <summary>Possible outcomes.</summary>
+        public enum ClientStatus { Ok, Timeout, Error }
 
         /// <summary>My logger.</summary>
         readonly MpLog? _log = null;
@@ -269,15 +260,9 @@ namespace ClipPlayer.Ipc
         /// <summary>
         /// Constructor.
         /// </summary>
-        /// <param name="pipeName">Pipe name to use.</param>
-        /// <param name="logfn">Optional log.</param>
-        public Client(string pipeName, string? logfn = null)
+        public Client()
         {
-            _pipeName = pipeName;
-            if (logfn is not null)
-            {
-                _log = new(logfn, "CLIENT");
-            }
+            _log = MpLog.Create("CLIENT");
         }
 
         /// <summary>
@@ -292,7 +277,7 @@ namespace ClipPlayer.Ipc
 
             try
             {
-                using var pipeClient = new NamedPipeClientStream(".", _pipeName, PipeDirection.Out);
+                using var pipeClient = new NamedPipeClientStream(".", Defs.PIPE_NAME, PipeDirection.Out);
                 _log?.Write($"recv:{s}");
                 pipeClient.Connect(timeout);
                 byte[] outBuffer = new UTF8Encoding().GetBytes(s + "\n");
@@ -320,6 +305,16 @@ namespace ClipPlayer.Ipc
     #endregion
 
     #region Common
+    /// <summary>Definitions.</summary>
+    class Defs
+    {
+        /// <summary>Client/server comm id.</summary>
+        internal const string PIPE_NAME = "5826C396-B847-4F86-87A0-52475EDC0082";
+
+        /// <summary>File lock id.</summary>
+        internal const string MUTEX_GUID = "65A7B2CE-D1A1-410F-AA57-1146E9B29E02";
+    }
+
     /// <summary>
     /// A simple logger which handles client calls from multiple processes/threads.
     /// This is not intended to be a general purpose logger but one that serves a specific purpose,
@@ -327,41 +322,47 @@ namespace ClipPlayer.Ipc
     /// </summary>
     public class MpLog
     {
-        /// <summary>File lock id.</summary>
-        const string MUTEX_GUID = "65A7B2CE-D1A1-410F-AA57-1146E9B29E02";
+        /// <summary>Optional shared log file.</summary>
+        internal static string? FileName = null;
 
-        /// <summary>Which file.</summary>
-        readonly string _filename;
+        /// <summary>Rollover size - very approximate.</summary>
+        internal const int MAX_SIZE = 10000;
 
         /// <summary>For sorting.</summary>
-        readonly string _category = "????";
-
-        /// <summary>Rollover size.</summary>
-        readonly int _maxSize = 10000;
+        string _category = "????";
 
         /// <summary>
-        /// Init the log file.
+        /// Make me a logger.
         /// </summary>
-        /// <param name="filename">The file.</param>
-        /// <param name="category">The category.</param>
-        public MpLog(string filename, string category)
+        /// <param name="category"></param>
+        /// <returns>Logger or null if not enabled</returns>
+        public static MpLog? Create(string category)
         {
-            _filename = filename;
+            if (FileName is null) return null;
+
+            MpLog log = new();
             int catSize = 6;
-            _category = category.Length >= catSize ? category.Left(catSize) : category.PadRight(catSize);
+            log._category = category.Length >= catSize ? category.Left(catSize) : category.PadRight(catSize);
 
             // Good time to check file size.
-            using var mutex = new Mutex(false, MUTEX_GUID);
+            using var mutex = new Mutex(false, Defs.MUTEX_GUID);
             mutex.WaitOne();
-            FileInfo fi = new(_filename);
-            if (fi.Exists && fi.Length > _maxSize)
+            FileInfo fi = new(FileName);
+            if (fi.Exists && fi.Length > MAX_SIZE)
             {
                 string ext = fi.Extension;
                 File.Copy(fi.FullName, fi.FullName.Replace(ext, "_old" + ext), true);
-                Clear();
+                File.WriteAllText(FileName, "");
             }
             mutex.ReleaseMutex();
+
+            return log;
         }
+
+        /// <summary>
+        /// Default constructor - private.
+        /// </summary>
+        MpLog() { }
 
         /// <summary>
         /// Add a line.
@@ -370,22 +371,16 @@ namespace ClipPlayer.Ipc
         /// <param name="error">T/F</param>
         public void Write(string msg, bool error = false)
         {
-            var slevel = error ? "ERR" : "INF";
-            msg = $"{DateTime.Now:yyyy'-'MM'-'dd HH':'mm':'ss.fff} : {slevel} {_category} {msg}{Environment.NewLine}";
-            //s = $"{DateTime.Now:mm\\:ss\\.fff} {_category} {Environment.ProcessId, 5} {Thread.CurrentThread.ManagedThreadId, 2} {se} {s}{Environment.NewLine}";
+            if (FileName is not null)
+            {
+                var slevel = error ? "ERR" : "INF";
+                msg = $"{DateTime.Now:yyyy'-'MM'-'dd HH':'mm':'ss.fff} : {slevel} {_category} {msg}{Environment.NewLine}";
 
-            using var mutex = new Mutex(false, MUTEX_GUID);
-            mutex.WaitOne();
-            File.AppendAllText(_filename, msg);
-            mutex.ReleaseMutex();
-        }
-
-        /// <summary>
-        /// Empty the log file.
-        /// </summary>
-        public void Clear()
-        {
-            File.WriteAllText(_filename, "");
+                using var mutex = new Mutex(false, Defs.MUTEX_GUID);
+                mutex.WaitOne();
+                File.AppendAllText(FileName, msg);
+                mutex.ReleaseMutex();
+            }
         }
         #endregion
     }

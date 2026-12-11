@@ -681,6 +681,52 @@
             </summary>
             <param name="e"></param>
         </member>
+        <member name="T:Ephemera.NBagOfUis.ToolStripProgressBarEx">
+            <summary>Simple toolstrip container for the slider.</summary>
+        </member>
+        <member name="F:Ephemera.NBagOfUis.ToolStripProgressBarEx._pbar">
+            <summary>Contained control.</summary>
+        </member>
+        <member name="P:Ephemera.NBagOfUis.ToolStripProgressBarEx.DrawColor">
+            <summary>For styling.</summary>
+        </member>
+        <member name="P:Ephemera.NBagOfUis.ToolStripProgressBarEx.Border">
+            <summary>For styling.</summary>
+        </member>
+        <member name="P:Ephemera.NBagOfUis.ToolStripProgressBarEx.Style">
+            <summary>Flavor.</summary>
+        </member>
+        <member name="P:Ephemera.NBagOfUis.ToolStripProgressBarEx.MarqueeAnimationSpeed">
+            <summary>Flavor.</summary>
+        </member>
+        <member name="P:Ephemera.NBagOfUis.ToolStripProgressBarEx.Maximum">
+            <summary>Maximum Value of the slider.</summary>
+        </member>
+        <member name="P:Ephemera.NBagOfUis.ToolStripProgressBarEx.Minimum">
+            <summary>Minimum Value of the slider.</summary>
+        </member>
+        <member name="P:Ephemera.NBagOfUis.ToolStripProgressBarEx.Step">
+            <summary>Per step resolution of this slider.</summary>
+        </member>
+        <member name="P:Ephemera.NBagOfUis.ToolStripProgressBarEx.Value">
+            <summary>The current value of the slider.</summary>
+        </member>
+        <member name="P:Ephemera.NBagOfUis.ToolStripProgressBarEx.Padding">
+            <summary>Optional border.</summary>
+        </member>
+        <member name="M:Ephemera.NBagOfUis.ToolStripProgressBarEx.#ctor">
+            <summary>Make one.</summary>
+        </member>
+        <member name="M:Ephemera.NBagOfUis.ToolStripProgressBarEx.ToString">
+            <summary>Pass through.</summary>
+            <returns></returns>
+        </member>
+        <member name="M:Ephemera.NBagOfUis.ToolStripProgressBarEx.Increment(System.Int32)">
+            <summary>Pass through.</summary>
+        </member>
+        <member name="M:Ephemera.NBagOfUis.ToolStripProgressBarEx.PerformStep">
+            <summary>Pass through.</summary>
+        </member>
         <member name="T:Ephemera.NBagOfUis.PropertyGridEx">
             <summary>Extends the PropertyGrid to add some features.</summary>
         </member>

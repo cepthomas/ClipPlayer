@@ -9,15 +9,6 @@ using Ephemera.NBagOfTricks;
 
 namespace ClipPlayer
 {
-    public class Common
-    {
-        /// <summary>Client/server comm id.</summary>
-        public static string PipeName { get { return "5826C396-B847-4F86-87A0-52475EDC0082"; } }
-
-        /// <summary>Shared log file.</summary>
-        public static string LogFileName { get { return MiscUtils.GetAppDataDir("ClipPlayer", "Ephemera") + @"\mplog.txt"; } }
-    }
-
     #region Types
     /// <summary>State machine state.</summary>
     public enum SmState { Stopped, Playing, Paused, Complete, Error }

@@ -14,16 +14,6 @@ using Ephemera.NBagOfUis;
 
 namespace ClipPlayer
 {
-
-    //#region Types
-    ///// <summary>State machine state.</summary>
-    //public enum SmState { Stopped, Playing, Paused, Complete, Error }
-
-    ///// <summary>State machine input.</summary>
-    //public enum SmEvent { Stop, Play, Rewind, Complete }
-    //#endregion
-
-
     public partial class Transport : Form
     {
         #region Fields
@@ -51,8 +41,11 @@ namespace ClipPlayer
         /// <summary>Listen for new instances.</summary>
         Ipc.Server? _server;
 
-        // /// <summary>Multiprocess logger for debug.</summary>
-        // readonly NBagOfTricks.SimpleIpc.MpLog _log = new(Common.LogFileName, "TRNS");
+        ///// <summary>Multiprocess logger for IPC debug.</summary>
+        //readonly Ipc.MpLog? _log = Ipc.MpLog.Create("TRANSP");
+
+        /// <summary>Current state.</summary>
+        SmState _state = SmState.Stopped;
 
         /// <summary>For tracking mouse moves.</summary>
         int _lastXPos = 0;
@@ -87,7 +80,7 @@ namespace ClipPlayer
                     ClientSize = new(ClientSize.Width, rtbLog.Top);
                 }
 
-                sldVolumeXX.Value = _settings.Volume;
+                sldVolume.Value = _settings.Volume;
                 var pos = _settings.FormGeometry;
                 Location = new(pos.X, pos.Y);
 
@@ -100,11 +93,25 @@ namespace ClipPlayer
                 _logger.Info("Transport started");
 
                 // Cosmetics.
-                toolStrip.Renderer = new ToolStripCheckBoxRenderer() { SelectedColor = _settings.DrawColor };
-                progressXX.ForeColor = _settings.DrawColor;
-                sldVolumeXX.DrawColor = _settings.DrawColor;
-                btnPlayXX.BackColor = _settings.SelectedColor;
-                btnLoopXX.BackColor = _settings.SelectedColor;
+                toolStrip.Renderer = new ToolStripCheckBoxRenderer() { SelectedColor = _settings.SelectedColor };
+                progress.DrawColor = _settings.DrawColor;
+                sldVolume.DrawColor = _settings.DrawColor;
+
+                // Hook up UI handlers.
+                btnPlay.CheckedChanged += (_, __) => { UpdateState(SmEvent.Play); };
+                btnRewind.Click += (_, __) => { UpdateState(SmEvent.Rewind); };
+                sldVolume.ValueChanged += (_, __) => { _player?.Volume = sldVolume.Value; };
+                btnSettings.Click += Settings_Click;
+                progress.MouseDown += Progress_MouseDown;
+                progress.MouseMove += Progress_MouseMove;
+
+                // Drum channel selection.
+                for (int i = 0; i < MidiDefs.MAX_CHANNEL; i++)
+                {
+                    cmbDrumChannel.Items.Add($"{i + 1}");
+                }
+                cmbDrumChannel.SelectedIndex = MidiDefs.DEFAULT_DRUM_CHANNEL - 1;
+                cmbDrumChannel.SelectedIndexChanged += (_, __) => { _midiPlayer?.DrumChannel = cmbDrumChannel.SelectedIndex + 1; };
 
                 // Init the playback devices.
                 _nullPlayer = new();
@@ -133,35 +140,10 @@ namespace ClipPlayer
                     _valid = false;
                 }
 
-                if (!_valid) // TODO2 do like Wavicler? force edit
+                if (!_valid)
                 {
-                    // Disable everything except settings button.
-                    sldVolumeXX.Enabled = false;
-                    btnPlayXX.Enabled = false;
-                    btnLoopXX.Enabled = false;
-                    btnRewindXX.Enabled = false;
-                    cmbDrumChannelXX.Enabled = false;
-
-                    btnSettingsXX.Click += Settings_Click;
-                }
-                else
-                {
-                    // Hook up UI handlers.
-                    btnPlayXX.CheckedChanged += (_, __) => { if (btnPlayXX.Checked) _player.Play(); else _player.Pause(); };
-                    btnRewindXX.Click += (_, __) => { _player.Rewind(); };
-                    sldVolumeXX.ValueChanged += (_, __) => { _player.Volume = sldVolumeXX.Value; };
-                    btnSettingsXX.Click += Settings_Click;
-                    progressXX.MouseDown += Progress_MouseDown;
-                    progressXX.MouseMove += Progress_MouseMove;
-
-                    // Drum channel selection.
-                    cmbDrumChannelXX.BackColor = _settings.SelectedColor;
-                    for (int i = 0; i < MidiDefs.MAX_CHANNEL; i++)
-                    {
-                        cmbDrumChannelXX.Items.Add($"{i + 1}");
-                    }
-                    cmbDrumChannelXX.SelectedIndex = MidiDefs.DEFAULT_DRUM_CHANNEL - 1;
-                    cmbDrumChannelXX.SelectedIndexChanged += (_, __) => { _midiPlayer?.DrumChannel = cmbDrumChannelXX.SelectedIndex + 1; };
+                    Settings_Click(null, new());
+                    Environment.Exit(1);
                 }
 
                 // Go-go-go.
@@ -171,11 +153,11 @@ namespace ClipPlayer
                     int prog = 0;
                     if (_player is not null)
                     {
-                        prog = (int)(_player.Current.TotalMilliseconds * progressXX.Maximum /
+                        prog = (int)(_player.Current.TotalMilliseconds * progress.Maximum /
                          _player.Length.TotalMilliseconds);
                     }
                     // TODO?? file reader is ahead of the UI but shouldn't exceed 100%.
-                    if (prog <= 100) { progressXX.Value = prog; }
+                    if (prog <= 100) { progress.Value = prog; }
                 };
                 timer.Enabled = true;
             }
@@ -197,8 +179,8 @@ namespace ClipPlayer
                 // Go!
                 if (OpenFile())
                 {
-                    // Start listening for new app instances.
-                    _server = new Ipc.Server(Common.PipeName, Common.LogFileName);
+                    // Start listening for new app instances. TODO1 retest
+                    _server = new Ipc.Server();
                     _server.Receive += Server_IpcReceive;
                     _server.Start();
                 }
@@ -253,17 +235,6 @@ namespace ClipPlayer
 
 
 
-        /// <summary>Current state.</summary>
-        SmState _state = SmState.Stopped;
-
-        ////////////////// To add /////////////////////////
-        ToolStripButton btnPlay = new();
-        ToolStripButton btnLoop = new();
-
-        void Stop() { }
-        void Play() { }
-        void Rewind() { }
-        void Play_Click(object? sender, EventArgs e) { }
 
 
 
@@ -273,38 +244,68 @@ namespace ClipPlayer
         /// </summary>
         void UpdateState(SmEvent @event)
         {
+            //  TODO1 pause?? if (btnPlay.Checked) Play(); else _player.Pause();
+
             // Unhook. TODO1 better??
             btnPlay.CheckedChanged -= Play_Click;
+            void Play_Click(object? sender, EventArgs e) { }
 
             switch (@event, _state)
             {
                 case (SmEvent.Stop, _):
                     btnPlay.Checked = false;
-                    Stop();
+                    _player?.Stop();
                     break;
 
                 case (SmEvent.Play, _):
                     btnPlay.Checked = true;
-                    Play();
+                    _player?.Play();
                     break;
 
                 case (SmEvent.Rewind, _):
-                    Rewind();
+                    _player?.Rewind();
                     break;
 
                 case (SmEvent.Complete, _):
-                    Rewind();
+                    //                if (_settings.AutoClose)
+                    //                {
+                    //                    Environment.Exit(Environment.ExitCode);
+                    //                }
+                    //                else
+                    //                {
+                    //                    _player.Rewind();
+                    //                    if (btnLoop.Checked)
+                    //                    {
+                    //                        _player.Play();
+                    //                    }
+                    //                    else
+                    //                    {
+                    //                        btnPlay.Checked = false;
+                    //                    }
+                    //                }
+
+
+
+                    _player?.Rewind();
                     if (btnLoop.Checked)
                     {
                         btnPlay.Checked = true;
-                        Play();
+                        _player?.Play();
                     }
                     else
                     {
                         btnPlay.Checked = false;
-                        Stop();
+                        _player?.Stop();
                     }
                     break;
+
+
+                case SmEvent.Error:
+                    _logger.Error($"Player error: {e.Text}");
+                    _player.Rewind();
+                    btnPlay.Checked = false;
+                    break;
+
 
                 case (_, _):
                     _state = SmState.Error;
@@ -332,28 +333,6 @@ namespace ClipPlayer
         //                break;
 
         //            case RunState.Complete:
-        //                if (_settings.AutoClose)
-        //                {
-        //                    Environment.Exit(Environment.ExitCode);
-        //                }
-        //                else
-        //                {
-        //                    _player.Rewind();
-        //                    if (btnLoopXX.Checked)
-        //                    {
-        //                        _player.Play();
-        //                    }
-        //                    else
-        //                    {
-        //                        btnPlayXX.Checked = false;
-        //                    }
-        //                }
-        //                break;
-
-        //            case RunState.Error:
-        //                _logger.Error($"Player error: {e.Text}");
-        //                _player.Rewind();
-        //                btnPlayXX.Checked = false;
         //                break;
         //        }
         //    });
@@ -369,8 +348,8 @@ namespace ClipPlayer
         bool OpenFile()
         {
             bool ok = true;
-            btnPlayXX.Checked = false;
-            cmbDrumChannelXX.SelectedIndex = MidiDefs.DEFAULT_DRUM_CHANNEL - 1; // reset
+            btnPlay.Checked = false;
+            cmbDrumChannel.SelectedIndex = MidiDefs.DEFAULT_DRUM_CHANNEL - 1; // reset
 
             try
             {
@@ -419,10 +398,10 @@ namespace ClipPlayer
                     {
                         Text = $"{Path.GetFileName(_fn)} {_player.GetInfo()}";
                         _logger.Info($"Open file:{_fn}");
-                        _player.Volume = sldVolumeXX.Value;
+                        _player.Volume = sldVolume.Value;
                         _player.Rewind();
                         // Make it so.
-                        btnPlayXX.Checked = true;
+                        btnPlay.Checked = true;
                     }
                     else
                     {
@@ -477,13 +456,13 @@ namespace ClipPlayer
                 //        else
                 //        {
                 //            _player.Rewind();
-                //            if (btnLoopXX.Checked)
+                //            if (btnLoop.Checked)
                 //            {
                 //                _player.Play();
                 //            }
                 //            else
                 //            {
-                //                btnPlayXX.Checked = false;
+                //                btnPlay.Checked = false;
                 //            }
                 //        }
                 //        break;
@@ -491,7 +470,7 @@ namespace ClipPlayer
                 //    case RunState.Error:
                 //        _logger.Error($"Player error: {e.Text}");
                 //        _player.Rewind();
-                //        btnPlayXX.Checked = false;
+                //        btnPlay.Checked = false;
                 //        break;
                 //}
             });
@@ -606,7 +585,7 @@ namespace ClipPlayer
             if (e.X != _lastXPos)
             {
                 TimeSpan ts = GetTimeFromMouse(e.X);
-                //                toolTip.SetToolTip(progressXX, ts.ToString(@"mm\:ss\.fff"));
+                //                toolTip.SetToolTip(progress, ts.ToString(@"mm\:ss\.fff"));
                 _lastXPos = e.X;
             }
         }
@@ -617,13 +596,13 @@ namespace ClipPlayer
         /// <param name="x"></param>
         TimeSpan GetTimeFromMouse(int x)
         {
-            int msec = x * (int)_player.Length.TotalMilliseconds / progressXX.Width;
+            int msec = x * (int)_player.Length.TotalMilliseconds / progress.Width;
             msec = MathUtils.Constrain(msec, 0, (int)_player.Length.TotalMilliseconds);
             return new TimeSpan(0, 0, 0, 0, msec);
         }
         #endregion
 
-        private void cmbDrumChannelXX_Click(object sender, EventArgs e)
+        private void cmbDrumChannel_Click(object sender, EventArgs e)
         {
 
         }
