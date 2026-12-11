@@ -29,9 +29,6 @@ namespace ClipPlayer
 
     interface IPlayer : IDisposable
     {
-        // /// <summary>What are we doing right now.</summary>
-        // RunState State { get; }
-
         /// <summary>Total length.</summary>
         TimeSpan Length { get; }
 

@@ -59,7 +59,7 @@ namespace ClipPlayer
             toolStrip.Name = "toolStrip";
             toolStrip.Size = new System.Drawing.Size(389, 38);
             toolStrip.TabIndex = 88;
-            toolStrip.Text = "toolStrip1";
+            toolStrip.Text = "toolStrip";
             // 
             // btnPlay
             // 
@@ -70,8 +70,8 @@ namespace ClipPlayer
             btnPlay.Margin = new Padding(3, 4, 3, 4);
             btnPlay.Name = "btnPlay";
             btnPlay.Size = new System.Drawing.Size(29, 30);
-            btnPlay.Text = "toolStripButton1";
-            btnPlay.ToolTipText = "Play or stop/pause";
+            btnPlay.Text = "btnPlay";
+            btnPlay.ToolTipText = "Play or stop";
             // 
             // btnRewind
             // 
@@ -81,7 +81,7 @@ namespace ClipPlayer
             btnRewind.Margin = new Padding(3, 4, 3, 4);
             btnRewind.Name = "btnRewind";
             btnRewind.Size = new System.Drawing.Size(29, 30);
-            btnRewind.Text = "REW toolStripButton1";
+            btnRewind.Text = "btnRewind";
             btnRewind.ToolTipText = "Rewind";
             // 
             // sldVolume
@@ -96,7 +96,7 @@ namespace ClipPlayer
             sldVolume.Name = "sldVolume";
             sldVolume.Resolution = 0.1D;
             sldVolume.Size = new System.Drawing.Size(40, 30);
-            sldVolume.Text = "toolStripSlider1";
+            sldVolume.Text = "sldVolume";
             sldVolume.ToolTipText = "Volume";
             // 
             // progress
@@ -115,7 +115,7 @@ namespace ClipPlayer
             btnLoop.Margin = new Padding(3, 4, 3, 4);
             btnLoop.Name = "btnLoop";
             btnLoop.Size = new System.Drawing.Size(29, 30);
-            btnLoop.Text = "toolStripButton1";
+            btnLoop.Text = "btnLoop";
             btnLoop.ToolTipText = "Loop clip";
             // 
             // btnSettings
@@ -126,7 +126,7 @@ namespace ClipPlayer
             btnSettings.Margin = new Padding(3, 4, 3, 4);
             btnSettings.Name = "btnSettings";
             btnSettings.Size = new System.Drawing.Size(29, 30);
-            btnSettings.Text = "toolStripButton1";
+            btnSettings.Text = "btnSettings";
             btnSettings.ToolTipText = "Edit settings";
             // 
             // cmbDrumChannel
@@ -136,7 +136,6 @@ namespace ClipPlayer
             cmbDrumChannel.Name = "cmbDrumChannel";
             cmbDrumChannel.Size = new System.Drawing.Size(70, 38);
             cmbDrumChannel.ToolTipText = "Alternate drum channel";
-            cmbDrumChannel.Click += cmbDrumChannel_Click;
             // 
             // Transport
             // 
@@ -164,15 +163,6 @@ namespace ClipPlayer
         private ToolStripButton btnSettings;
         private ToolStripButton btnLoop;
         private ToolStripComboBox cmbDrumChannel;
-
-        // private Ephemera.NBagOfUis.ProgressBarEx progress;
-        // private Ephemera.NBagOfUis.Slider sldVolume;
-        // private System.Windows.Forms.CheckBox chkPlay;
-        // private System.Windows.Forms.Button btnRewind;
-        // private System.Windows.Forms.Button btnSettings;
-        // private System.Windows.Forms.CheckBox chkLoop;
-        // private System.Windows.Forms.ComboBox cmbDrumChannel;
-
         private System.Windows.Forms.RichTextBox rtbLog;
         private System.Windows.Forms.ToolTip toolTip;
         private System.Windows.Forms.Timer timer;

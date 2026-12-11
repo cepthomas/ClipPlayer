@@ -43,9 +43,6 @@ namespace ClipPlayer
         #endregion
 
         #region Properties - interface implementation
-        // /// <inheritdoc />
-        // public RunState State { get; private set; } = RunState.Stopped;
-
         /// <inheritdoc />
         public TimeSpan Length { get { return new TimeSpan(0, 0, 0, 0, (int)(_length * _msecPerSubbeat)); } }
 
@@ -77,7 +74,7 @@ namespace ClipPlayer
         public MidiClipPlayer(UserSettings settings)
         {
             MM = new();
-            _mout = MM.OpenMidiOutput(settings.MidiDeviceName, MidiDefs.ALL_CHANNEL, "ALL");
+            _mout = MM.OpenMidiOutput(settings.MidiOutDevice, MidiDefs.ALL_CHANNEL, "ALL");
         }
 
         /// <summary> 
@@ -86,11 +83,7 @@ namespace ClipPlayer
         public void Dispose()
         {
             // Stop and destroy mmtimer.
-//            State = RunState.Stopped;
-
-            // Resources.
             MM.Dispose();
-
             _mmTimer.Stop();
             _mmTimer.Dispose();
 
@@ -135,8 +128,6 @@ namespace ClipPlayer
                 }
             }
 
-//            State = RunState.Stopped;
-
             // Calculate the actual period.
             _msecPerSubbeat = 1000 * (60.0 / _tempo) / MusicTime.SubbeatsPerBeat;
 
@@ -162,16 +153,14 @@ namespace ClipPlayer
         }
 
         /// <inheritdoc />
-        public void Play()
+        public void Play() //TODO1 and Stop, Pause, >>>
         {
-//            State = RunState.Playing;
         }
 
         /// <inheritdoc />
         public void Stop()
         {
             MM.KillAll();
-//            State = RunState.Stopped;
             Rewind();
         }
 
@@ -179,7 +168,6 @@ namespace ClipPlayer
         public void Pause()
         {
             MM.KillAll();
-//            State = RunState.Paused;
         }
 
         /// <inheritdoc />
@@ -195,7 +183,7 @@ namespace ClipPlayer
         /// </summary>
         void MmTimerCallback(double totalElapsed, double periodElapsed)
         {
-//            if (State == RunState.Playing)
+//>>>            if (State == RunState.Playing)
             {
                 if (_playEvents.TryGetValue(_currentPosition, out List<MidiEvent>? value))
                 {
@@ -253,9 +241,9 @@ namespace ClipPlayer
                 _currentPosition += 1;
                 if (_currentPosition >= _length)
                 {
-//                    State = RunState.Complete;
+//>>>                    State = RunState.Complete;
                     Rewind();
-//                    StateChange?.Invoke(this, new());
+//>>>                    StateChange?.Invoke(this, new());
                 }
             }
         }

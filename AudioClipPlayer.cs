@@ -35,9 +35,6 @@ namespace ClipPlayer
         #endregion
 
         #region Properties - interface implementation
-        // /// <inheritdoc />
-        // public RunState State { get; private set; } = RunState.Stopped;
-
         /// <inheritdoc />
         public TimeSpan Length { get; private set; } = TimeSpan.Zero;
 
@@ -129,14 +126,11 @@ namespace ClipPlayer
         public void Play()
         {
             _player.Play();
-            //State = RunState.Playing;
         }
 
         /// <inheritdoc />
         public void Stop()
         {
-            // Set state first so callback knows reason.
-            //State = RunState.Stopped;
             _player.Stop();
             Rewind();
         }
@@ -144,8 +138,6 @@ namespace ClipPlayer
         /// <inheritdoc />
         public void Pause()
         {
-            // Set state first so callback knows reason.
-            //State = RunState.Paused;
             _player.Pause();
         }
 
@@ -181,9 +173,12 @@ namespace ClipPlayer
                 evt.Text = e.Exception.Message;
                 PlayerEvent?.Invoke(this, evt);
             }
+            else if (_afr is null)
+            {
+                // nothing
+            }
             else if (_afr.Position >= _afr.Length - 1)
             {
-                // _afr.Position = 0;
                 // Done, notify
                 evt.Event = SmEvent.Complete;
                 PlayerEvent?.Invoke(this, evt);
@@ -192,49 +187,6 @@ namespace ClipPlayer
             {
                 // Paused, don't notify.
             }
-
-            //switch (State, e.Exception)
-            //{
-            //    case (_, not null):
-            //        evt.Event = SmEvent.Error;
-            //        evt.Text = e.Exception.Message;
-            //        PlayerEvent?.Invoke(this, evt);
-            //        break;
-
-            //    case (RunState.Paused, null):
-            //        // don't notify
-            //        break;
-
-            //    case (_, null):
-            //        // _afr.Position = 0;
-            //        // notify
-            //        State = RunState.Complete;
-            //        PlayerEvent?.Invoke(this, evt);
-            //        break;
-            //}
-
-            // if (e.Exception is null) // normal
-            // {
-            //     // Debug.WriteLine($"Player_PlaybackStopped:{_player.GetPosition()}");
-
-            //     if (State == RunState.Paused)
-            //     {
-            //         // don't notify
-            //     }
-            //     else
-            //     {
-            //         // _afr.Position = 0;
-            //         // notify
-            //         State = RunState.Complete;
-            //         StateChange?.Invoke(this, evt);
-            //     }
-            // }
-            // else // error
-            // {
-            //     State = RunState.Error;
-            //     evt.Text = e.Exception.Message;
-            //     StateChange?.Invoke(this, evt);
-            // }
         }
         #endregion
     }

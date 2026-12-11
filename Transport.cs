@@ -24,13 +24,13 @@ namespace ClipPlayer
         readonly UserSettings _settings;
 
         /// <summary>Current file.</summary>
-        string _fn = "";
+        string? _fn = null;
 
         /// <summary>Audio device.</summary>
-        readonly AudioClipPlayer? _audioPlayer = null;
+        readonly AudioClipPlayer _audioPlayer;
 
         /// <summary>Midi device.</summary>
-        readonly MidiClipPlayer? _midiPlayer = null;
+        readonly MidiClipPlayer _midiPlayer;
 
         /// <summary>Default device.</summary>
         readonly NullPlayer _nullPlayer = new();
@@ -39,10 +39,7 @@ namespace ClipPlayer
         IPlayer _player;
 
         /// <summary>Listen for new instances.</summary>
-        Ipc.Server? _server;
-
-        ///// <summary>Multiprocess logger for IPC debug.</summary>
-        //readonly Ipc.MpLog? _log = Ipc.MpLog.Create("TRANSP");
+        readonly Ipc.Server _server = new();
 
         /// <summary>Current state.</summary>
         SmState _state = SmState.Stopped;
@@ -50,11 +47,11 @@ namespace ClipPlayer
         /// <summary>For tracking mouse moves.</summary>
         int _lastXPos = 0;
 
-        /// <summary>Ready or not.</summary>
-        readonly bool _valid = true;
-
         /// <summary>Dev.</summary>
         readonly bool _debug = true;
+
+        ///// <summary>Multiprocess logger for IPC debug.</summary>
+        //readonly Ipc.MpLog? _log = Ipc.MpLog.Create("TRANSP");
         #endregion
 
         #region Lifecycle
@@ -65,6 +62,7 @@ namespace ClipPlayer
         {
             try
             {
+                bool ok = true;
                 _fn = fn;
 
                 // Load settings first before initializing.
@@ -125,8 +123,8 @@ namespace ClipPlayer
                 }
                 catch (Exception)
                 {
-                    MessageBox.Show($"Invalid midi output device: {_settings.MidiDeviceName}");
-                    _valid = false;
+                    MessageBox.Show($"Invalid midi output device: {_settings.MidiOutDevice}");
+                    ok = false;
                 }
 
                 try
@@ -137,10 +135,10 @@ namespace ClipPlayer
                 catch (Exception)
                 {
                     MessageBox.Show($"Invalid audio output device: {_settings.WavOutDevice}");
-                    _valid = false;
+                    ok = false;
                 }
 
-                if (!_valid)
+                if (!ok)
                 {
                     Settings_Click(null, new());
                     Environment.Exit(1);
@@ -174,22 +172,18 @@ namespace ClipPlayer
         /// <param name="e"></param>
         protected override void OnLoad(EventArgs e)
         {
-            if (_valid)
+            // Go!
+            if (OpenFile())
             {
-                // Go!
-                if (OpenFile())
-                {
-                    // Start listening for new app instances. TODO1 retest
-                    _server = new Ipc.Server();
-                    _server.Receive += Server_IpcReceive;
-                    _server.Start();
-                }
-                else
-                {
-                    // Bail out
-                    Environment.ExitCode = 1;
-                    Close();
-                }
+                // Start listening for new app instances. TODO2 retest
+                _server.Receive += Server_IpcReceive;
+                _server.Start();
+            }
+            else
+            {
+                // Bail out.
+                Environment.ExitCode = 1;
+                Close();
             }
 
             base.OnLoad(e);
@@ -232,17 +226,13 @@ namespace ClipPlayer
         }
         #endregion
 
-
-
-
-
-
-
-
+        #region State machine
         /// <summary>
         /// General state machine.
         /// </summary>
-        void UpdateState(SmEvent @event)
+        /// <param name="event"></param>
+        /// <param name="text"></param>
+        void UpdateState(SmEvent @event, string? text = null)
         {
             //  TODO1 pause?? if (btnPlay.Checked) Play(); else _player.Pause();
 
@@ -267,22 +257,22 @@ namespace ClipPlayer
                     break;
 
                 case (SmEvent.Complete, _):
-                    //                if (_settings.AutoClose)
-                    //                {
-                    //                    Environment.Exit(Environment.ExitCode);
-                    //                }
-                    //                else
-                    //                {
-                    //                    _player.Rewind();
-                    //                    if (btnLoop.Checked)
-                    //                    {
-                    //                        _player.Play();
-                    //                    }
-                    //                    else
-                    //                    {
-                    //                        btnPlay.Checked = false;
-                    //                    }
-                    //                }
+                    if (_settings.AutoClose)
+                    {
+                        Environment.Exit(Environment.ExitCode);
+                    }
+                    else
+                    {
+                        _player.Rewind();
+                        if (btnLoop.Checked)
+                        {
+                            _player.Play();
+                        }
+                        else
+                        {
+                            btnPlay.Checked = false;
+                        }
+                    }
 
 
 
@@ -300,8 +290,8 @@ namespace ClipPlayer
                     break;
 
 
-                case SmEvent.Error:
-                    _logger.Error($"Player error: {e.Text}");
+                case (SmEvent.Error, _):
+                    _logger.Error($"Player error: {text}");
                     _player.Rewind();
                     btnPlay.Checked = false;
                     break;
@@ -316,29 +306,7 @@ namespace ClipPlayer
             // Rehook.
             btnPlay.CheckedChanged += Play_Click;
         }
-
-        //void Player_Event(object? sender, PlayerEventArgs e)
-        //{
-        //    this.InvokeIfRequired(_ =>
-        //    {
-        //        switch (_player.State)
-        //        {
-        //            case RunState.Playing:
-        //                break;
-
-        //            case RunState.Paused:
-        //                break;
-
-        //            case RunState.Stopped:
-        //                break;
-
-        //            case RunState.Complete:
-        //                break;
-        //        }
-        //    });
-        //}
-
-
+        #endregion
 
         #region Play file
         /// <summary>
@@ -435,44 +403,7 @@ namespace ClipPlayer
         {
             this.InvokeIfRequired(_ =>
             {
-                UpdateState(e.Event);
-
-                //switch (_player.State)
-                //{
-                //    case RunState.Playing:
-                //        break;
-
-                //    case RunState.Paused:
-                //        break;
-
-                //    case RunState.Stopped:
-                //        break;
-
-                //    case RunState.Complete:
-                //        if (_settings.AutoClose)
-                //        {
-                //            Environment.Exit(Environment.ExitCode);
-                //        }
-                //        else
-                //        {
-                //            _player.Rewind();
-                //            if (btnLoop.Checked)
-                //            {
-                //                _player.Play();
-                //            }
-                //            else
-                //            {
-                //                btnPlay.Checked = false;
-                //            }
-                //        }
-                //        break;
-
-                //    case RunState.Error:
-                //        _logger.Error($"Player error: {e.Text}");
-                //        _player.Rewind();
-                //        btnPlay.Checked = false;
-                //        break;
-                //}
+                UpdateState(e.Event, e.Text);
             });
         }
         #endregion
@@ -528,8 +459,8 @@ namespace ClipPlayer
                 switch (name)
                 {
                     case "WavOutDevice":
+                    case "MidiOutDevice":
                     case "Latency":
-                    case "MidiDeviceName":
                     case "DrawColor":
                     case "SelectedColor":
                         restart = true;
@@ -601,10 +532,5 @@ namespace ClipPlayer
             return new TimeSpan(0, 0, 0, 0, msec);
         }
         #endregion
-
-        private void cmbDrumChannel_Click(object sender, EventArgs e)
-        {
-
-        }
     }
 }

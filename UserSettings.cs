@@ -51,7 +51,7 @@ namespace ClipPlayer
         [Description("Midi Device.")]
         [Browsable(true)]
         [Editor(typeof(MidiOutputDeviceTypeEditor), typeof(UITypeEditor))]
-        public string MidiDeviceName { get; set; } = "";
+        public string MidiOutDevice { get; set; } = "";
 
         [DisplayName("Wave Output Device")]
         [Description("How to play the audio files.")]
@@ -64,12 +64,6 @@ namespace ClipPlayer
         [Browsable(true)]
         [Editor(typeof(LatencyTypeEditor), typeof(UITypeEditor))]
         public int Latency { get; set; } = 200;
-
-        // [DisplayName("Temp Path")]
-        // [Description("Location for temp files. If empty use original file path.")]
-        // [Browsable(true)]
-        // [Editor(typeof(FolderNameEditor), typeof(UITypeEditor))]
-        // public string TempPath { get; set; } = "";
         #endregion
 
         #region Persisted Non-editable Properties
