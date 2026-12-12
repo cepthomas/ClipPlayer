@@ -6,57 +6,55 @@ using System.Diagnostics;
 using System.Threading;
 using Ephemera.NBagOfTricks;
 
+namespace ClipPlayer;
 
-namespace ClipPlayer
+#region Types
+// /// <summary>State machine state.</summary>
+// public enum SmState { Stopped, Playing, Complete, Error } //, Paused
+
+/// <summary>State machine input.</summary>
+public enum SmEvent { Stop, Play, Rewind, Complete, Error }
+
+/// <summary>Player has something to say or show.</summary>
+public class PlayerEventArgs : EventArgs
 {
-    #region Types
-    /// <summary>State machine state.</summary>
-    public enum SmState { Stopped, Playing, Paused, Complete, Error }
+    /// <summary>What we be.</summary>
+    public SmEvent Event { get; set; } = SmEvent.Stop;
 
-    /// <summary>State machine input.</summary>
-    public enum SmEvent { Stop, Play, Rewind, Complete, Error }
+    /// <summary>Optional info/error.</summary>
+    public string? Text { get; set; } = null;
+}
+#endregion
 
-    /// <summary>Player has something to say or show.</summary>
-    public class PlayerEventArgs : EventArgs
-    {
-        /// <summary>What we be.</summary>
-        public SmEvent Event { get; set; } = SmEvent.Stop;
+interface IPlayer : IDisposable
+{
+    /// <summary>Total length.</summary>
+    TimeSpan Length { get; }
 
-        /// <summary>Optional info/error.</summary>
-        public string? Text { get; set; } = null;
-    }
-    #endregion
+    /// <summary>Current time.</summary>
+    TimeSpan Current { get; set; }
 
-    interface IPlayer : IDisposable
-    {
-        /// <summary>Total length.</summary>
-        TimeSpan Length { get; }
+    /// <summary>Current volume.</summary>
+    double Volume { get; set; }
 
-        /// <summary>Current time.</summary>
-        TimeSpan Current { get; set; }
+    /// <summary>Something changed event.</summary>
+    event EventHandler<PlayerEventArgs>? PlayerEvent;
 
-        /// <summary>Current volume.</summary>
-        double Volume { get; set; }
+    /// <summary>Open playback file in player.</summary>
+    bool OpenFile(string fn);
 
-        /// <summary>Something changed event.</summary>
-        event EventHandler<PlayerEventArgs>? PlayerEvent;
+    /// <summary>User friendly stuff.</summary>
+    string GetInfo();
 
-        /// <summary>Open playback file in player.</summary>
-        bool OpenFile(string fn);
+    /// <summary>Start playback at current time.</summary>
+    void Play();
 
-        /// <summary>User friendly stuff.</summary>
-        string GetInfo();
+    /// <summary>Stop playback at current time (aka pause).</summary>
+    void Stop();
 
-        /// <summary>Start playback.</summary>
-        void Play();
+    // /// <summary>Pause playback.</summary>
+    // void Pause();
 
-        /// <summary>Stop playback.</summary>
-        void Stop();
-
-        /// <summary>Pause playback.</summary>
-        void Pause();
-
-        /// <summary>Return to beginning.</summary>
-        void Rewind();
-    }
+    /// <summary>Return to beginning.</summary>
+    void Rewind();
 }

@@ -1,35 +1,33 @@
 ﻿using System;
 
+namespace ClipPlayer;
 
-namespace ClipPlayer
+/// <summary>Default player that doesn't do anything.</summary>
+public class NullPlayer : IPlayer
 {
-    /// <summary>Default player that doesn't do anything.</summary>
-    public class NullPlayer : IPlayer
-    {
-        public TimeSpan Length { get; } = new TimeSpan();
+    public TimeSpan Length { get; } = new TimeSpan();
 
-        public double Volume { get; set; }
+    public double Volume { get; set; }
 
-        public TimeSpan Current { get; set; } = new TimeSpan();
+    public TimeSpan Current { get; set; } = new TimeSpan();
 
-        public event EventHandler<PlayerEventArgs>? PlayerEvent;
+    public event EventHandler<PlayerEventArgs>? PlayerEvent;
 
-        public bool OpenFile(string fn) { return true; }
+    public bool OpenFile(string fn) { return true; }
 
-        public string GetInfo() { return "Big dummy"; }
+    public string GetInfo() { return "Big dummy"; }
 
-        public NullPlayer() { PlayerEvent?.Invoke(this, new()); }
+    public NullPlayer() { PlayerEvent?.Invoke(this, new()); }
 
-        public void Play() { }
+    public void Play() { }
 
-        public void Stop() { }
+    public void Stop() { }
 
-        public void Pause() { }
+//    public void Pause() { }
 
-        public void Rewind() { }
+    public void Rewind() { }
 
-        public void UpdateSettings() { }
+    public void UpdateSettings() { }
 
-        public void Dispose() { }
-    }
+    public void Dispose() { }
 }
