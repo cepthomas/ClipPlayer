@@ -41,9 +41,6 @@ public partial class Transport : Form
     /// <summary>Listen for new instances.</summary>
     readonly Ipc.Server _server = new();
 
-    // /// <summary>Current state.</summary>
-    // SmState _state = SmState.Stopped;
-
     /// <summary>For tracking mouse moves.</summary>
     int _lastXPos = 0;
 
@@ -152,7 +149,7 @@ public partial class Transport : Form
                     prog = (int)(_player.Current.TotalMilliseconds * progress.Maximum /
                                  _player.Length.TotalMilliseconds);
                 }
-                // TODO?? file reader is ahead of the UI but prog exceeds 100%.
+                // TODO?? file reader is ahead of the UI, prog exceeds 100%.
                 if (prog <= 100) { progress.Value = prog; }
             };
             timer.Enabled = true;
@@ -173,7 +170,7 @@ public partial class Transport : Form
         // Go!
         if (OpenFile())
         {
-            // Start listening for new app instances. TODO1 retest
+            // Start listening for new app instances.
             _server.Receive += Server_IpcReceive;
             _server.Start();
         }
@@ -233,8 +230,7 @@ public partial class Transport : Form
     void UpdateState(SmEvent @event, string? text = null)
     {
         // Note that btnPlay.Checked tracks whether this is running or not.
-        // Prevent reentrance.
-        btnPlay.Enabled = false;
+        btnPlay.Enabled = false; // prevent reentrance
 
         switch (@event)
         {
@@ -244,8 +240,8 @@ public partial class Transport : Form
                 break;
 
             case SmEvent.Play:
-                btnPlay.Checked = true;
                 _player.Play();
+                btnPlay.Checked = true;
                 break;
 
             case SmEvent.Rewind:
@@ -276,10 +272,6 @@ public partial class Transport : Form
                 _player.Rewind();
                 btnPlay.Checked = false;
                 break;
-
-            // _:
-            //     _logger.Error("Well, that shouldn't happen!");
-            //     break;
         }
 
         btnPlay.Enabled = true;
@@ -293,7 +285,6 @@ public partial class Transport : Form
     /// <returns></returns>
     bool OpenFile()
     {
- //       bool ok = true;
         UpdateState(SmEvent.Stop);
         cmbDrumChannel.SelectedIndex = MidiDefs.DEFAULT_DRUM_CHANNEL - 1; // reset
 
@@ -313,6 +304,7 @@ public partial class Transport : Form
                         else
                         {
                             _player = _midiPlayer;
+                            cmbDrumChannel.Visible = true;
                         }
                         break;
 
@@ -329,6 +321,7 @@ public partial class Transport : Form
                         else
                         {
                             _player = _audioPlayer;
+                            cmbDrumChannel.Visible = false;
                         }
                         break;
 
@@ -336,6 +329,7 @@ public partial class Transport : Form
                         MessageBox.Show($"Invalid file: {_fn}");
                         _player = _nullPlayer;
                         _fn = null;
+                        cmbDrumChannel.Visible = false;
                         break;
                 }
             }

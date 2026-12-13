@@ -1,13 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Windows.Forms;
-using System.Windows.Forms.Design;
 using System.Drawing;
 using System.Text.Json.Serialization;
 using System.Drawing.Design;
 using Ephemera.NBagOfTricks;
-using Ephemera.NBagOfUis;
 using Ephemera.MidiLib;
 using Ephemera.AudioLib;
 

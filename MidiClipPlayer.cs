@@ -5,6 +5,7 @@ using System.Windows.Forms;
 using NAudio.Midi;
 using Ephemera.NBagOfTricks;
 using Ephemera.MidiLib;
+using System.Linq;
 
 
 namespace ClipPlayer;
@@ -17,11 +18,14 @@ namespace ClipPlayer;
 sealed class MidiClipPlayer : IPlayer
 {
     #region Fields
-    /// <summary>Midi boss.</summary>
-    readonly MidiManager MM;
+    /// <summary>All about me.</summary>
+    UserSettings _settings;
 
-    /// <summary>Midi output.</summary>
-    readonly MidiOutput? _mout;
+    /// <summary>Midi boss.</summary>
+    readonly MidiManager MM = new();
+
+    /// <summary>Midi outputs by channel number.</summary>
+    readonly Dictionary<int, MidiOutput> _mouts = [];
 
     /// <summary>The fast timer.</summary>
     readonly MmTimerEx _mmTimer = new();
@@ -44,7 +48,7 @@ sealed class MidiClipPlayer : IPlayer
     /// <summary>Current tempo. Initialize to default in case the file doesn't supply one.</summary>
     int _tempo = 100;
     #endregion
-
+    
     #region Properties - interface implementation
     /// <inheritdoc />
     public TimeSpan Length { get { return new TimeSpan(0, 0, 0, 0, (int)(_length * _msecPerSubbeat)); } }
@@ -61,7 +65,7 @@ sealed class MidiClipPlayer : IPlayer
     #endregion
 
     #region Properties - other
-    /// <summary>TODO1 doesn't work?? Some midi files have drums on a different channel so allow the user to re-map.</summary>
+    /// <summary>Some midi files have drums on a different channel so allow the user to re-map.</summary>
     public int DrumChannel { get; set; } = MidiDefs.DEFAULT_DRUM_CHANNEL;
     #endregion
 
@@ -76,8 +80,13 @@ sealed class MidiClipPlayer : IPlayer
     /// </summary>
     public MidiClipPlayer(UserSettings settings)
     {
-        MM = new();
-        _mout = MM.OpenMidiOutput(settings.MidiOutDevice, MidiDefs.ALL_CHANNEL, "ALL");
+        _settings = settings;
+
+        // Actual channel numbers are unknown so make a default pass-through set.
+        for (int i = MidiDefs.MIN_CHANNEL; i <= MidiDefs.MAX_CHANNEL; i++)
+        {
+            _mouts.Add(i, MM.OpenMidiOutput(_settings.MidiOutDevice, i, $"Ch{i}"));
+        }
     }
 
     /// <summary> 
@@ -188,6 +197,9 @@ sealed class MidiClipPlayer : IPlayer
                 // Process any sequence steps.
                 foreach (var mevt in value)
                 {
+                    // Maybe fix channel for drums.
+                    var ch = (mevt.Channel == DrumChannel) ? MidiDefs.DEFAULT_DRUM_CHANNEL : mevt.Channel;
+
                     switch (mevt)
                     {
                         case NoteOnEvent evt:
@@ -197,8 +209,8 @@ sealed class MidiClipPlayer : IPlayer
                             }
                             else
                             {
-                                // Adjust volume and maybe drum channel. Also NAudio NoteLength bug.
-                                NoteOn non = new(evt.Channel = evt.Channel, evt.NoteNumber, (int)(evt.Velocity * Volume), new(evt.AbsoluteTime));
+                                // Adjust volume and maybe channel. Also NAudio NoteLength bug.
+                                NoteOn non = new(ch, evt.NoteNumber, (int)(evt.Velocity * Volume), new(evt.AbsoluteTime));
                                 SendMidi(non);
                             }
                             break;
@@ -210,18 +222,18 @@ sealed class MidiClipPlayer : IPlayer
                             }
                             else
                             {
-                                NoteOff noff = new(evt.Channel = evt.Channel, evt.NoteNumber, new(evt.AbsoluteTime));
+                                NoteOff noff = new(ch, evt.NoteNumber, new(evt.AbsoluteTime));
                                 SendMidi(noff);
                             }
                             break;
 
                         case PatchChangeEvent evt:
-                            Patch pt = new(evt);
+                            Patch pt = new(ch, evt.Patch, new(evt.AbsoluteTime));
                             SendMidi(pt);
                             break;
 
                         case ControlChangeEvent evt:
-                            Controller ctrl = new(evt);
+                            Controller ctrl = new(ch, evt.Controller, evt.ControllerValue, new(evt.AbsoluteTime));
                             SendMidi(ctrl);
                             break;
 
@@ -251,7 +263,7 @@ sealed class MidiClipPlayer : IPlayer
     /// <param name="evt"></param>
     void SendMidi(BaseEvent evt)
     {
-        _mout!.Send(evt);
+        _mouts[evt.MidiChannel].Send(evt);
     }
     #endregion
 }

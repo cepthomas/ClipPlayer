@@ -131,17 +131,13 @@ sealed class AudioClipPlayer : IPlayer
     public void Stop()
     {
         // NAudio lib:
-        // Stop -> stop playback and flush buffers.
         // Pause -> stop playback without flushing buffers.
         _player.Pause();
+
+        // Stop -> stop playback and flush buffers.
+        //_player.Stop();
         //Rewind();
     }
-
-    // /// <inheritdoc />
-    // public void Pause()
-    // {
-    //     _player.Pause();
-    // }
 
     /// <inheritdoc />
     public void Rewind()

@@ -47,63 +47,12 @@
             <param name="verbose"></param>
             <returns></returns>
         </member>
-        <member name="T:Ephemera.AudioLib.AudioPlayer">
-            <summary>A simple audio player.</summary>
-        </member>
-        <member name="F:Ephemera.AudioLib.AudioPlayer._waveOut">
-            <summary>Wave output play device.</summary>
-        </member>
-        <member name="E:Ephemera.AudioLib.AudioPlayer.PlaybackStopped">
-            <summary>Wave playing done.</summary>
-        </member>
-        <member name="P:Ephemera.AudioLib.AudioPlayer.Valid">
-            <summary>Are we ok?</summary>
-        </member>
-        <member name="P:Ephemera.AudioLib.AudioPlayer.Volume">
-            <summary>Volume.</summary>
-        </member>
-        <member name="P:Ephemera.AudioLib.AudioPlayer.Playing">
-            <summary>State.</summary>
-        </member>
-        <member name="M:Ephemera.AudioLib.AudioPlayer.#ctor(System.String,System.Int32,NAudio.Wave.ISampleProvider)">
-            <summary>
-            Normal constructor.
-            </summary>
-            <param name="wavOutDevice">Device name.</param>
-            <param name="latency">How slow.</param>
-            <param name="prov">Provider.</param>
-        </member>
-        <member name="M:Ephemera.AudioLib.AudioPlayer.Dispose">
-            <summary> 
-            Clean up any resources being used.
-            </summary>
-        </member>
-        <member name="M:Ephemera.AudioLib.AudioPlayer.Run(System.Boolean)">
-            <summary>
-            Start/stop everything.
-            </summary>
-            <param name="go">Or no.</param>
-        </member>
-        <member name="M:Ephemera.AudioLib.AudioPlayer.WaveOut_PlaybackStopped(System.Object,NAudio.Wave.StoppedEventArgs)">
-            <summary>
-            Usually end of file but could be error. Client can handle.
-            </summary>
-            <param name="sender"></param>
-            <param name="e"></param>
-        </member>
         <member name="M:Ephemera.AudioLib.AudioUtils.ReadAll(NAudio.Wave.ISampleProvider)">
             <summary>
-            Make a buffer from the provider contents.
+            Make in-memory buffer from the provider contents. Mono only.
             </summary>
             <param name="prov">The provider.</param>
             <returns>Values.</returns>
-        </member>
-        <member name="M:Ephemera.AudioLib.AudioUtils.Export(NAudio.Wave.ISampleProvider,System.String)">
-            <summary>
-            Export wave data to csv file.
-            </summary>
-            <param name="prov">Data source.</param>
-            <param name="exportFileName"></param>
         </member>
         <member name="M:Ephemera.AudioLib.AudioUtils.GetPeaks(System.Single[],System.Int32,System.Int32,System.Int32)">
             <summary>
@@ -115,11 +64,41 @@
             <param name="totalPixels">Where to stop.</param>
             <returns></returns>
         </member>
-        <member name="M:Ephemera.AudioLib.AudioUtils.CreateFileReader(System.String)">
+        <member name="M:Ephemera.AudioLib.AudioUtils.OpenDevice(System.String)">
             <summary>
-            Make a file reader. Takes care of resampling if needed.
+            Open a device by name. Throws if invalid.
             </summary>
-            <param name="fn"></param>
+            <param name="devName"></param>
+            <returns>A valid device</returns>
+            <exception cref="T:Ephemera.AudioLib.AudioLibException"></exception>
+        </member>
+        <member name="M:Ephemera.AudioLib.AudioUtils.Export(NAudio.Wave.ISampleProvider,System.String)">
+            <summary>
+            Export wave data to csv file. Mono or stereo.
+            </summary>
+            <param name="prov">Data source.</param>
+            <param name="exportFileName"></param>
+        </member>
+        <member name="M:Ephemera.AudioLib.AudioUtils.Resample(System.String)">
+            <summary>
+            Resample a file to default rate.
+            </summary>
+            <param name="fn">The input filename. Output filename is the same with option appended.</param>
+            <returns>True if converted.</returns>
+        </member>
+        <member name="M:Ephemera.AudioLib.AudioUtils.SplitStereo(System.String)">
+            <summary>
+            Convert a file.
+            </summary>
+            <param name="fn">The input filename. Output file is the same with option appended.</param>
+            <returns>True if converted.</returns>
+        </member>
+        <member name="M:Ephemera.AudioLib.AudioUtils.ToMono(System.String)">
+            <summary>
+            Convert a stereo file to mono.
+            </summary>
+            <param name="fn">The input filename. Output file is the same with option appended.</param>
+            <returns>True if converted.</returns>
         </member>
         <member name="T:Ephemera.AudioLib.BarTranslator">
             <summary>Translator for music time. 0-based - not traditional 1-based.</summary>
@@ -274,7 +253,7 @@
             <summary>
             Provider that encapsulates a client supplied audio data subset. When constructed, it reads in the
             entire file. Does sample rate conversion if needed.
-            Mono output only - coerces stereo input per client call.
+            Mono only - coerces stereo input per client call.
             </summary>
         </member>
         <member name="F:Ephemera.AudioLib.ClipSampleProvider._vals">
@@ -286,7 +265,7 @@
         <member name="P:Ephemera.AudioLib.ClipSampleProvider.Gain">
             <summary>Overall gain applied to all samples.</summary>
         </member>
-        <member name="P:Ephemera.AudioLib.ClipSampleProvider.SamplesPerChannel">
+        <member name="P:Ephemera.AudioLib.ClipSampleProvider.Length">
             <summary>The number of samples per channel.</summary>
         </member>
         <member name="P:Ephemera.AudioLib.ClipSampleProvider.TotalTime">
@@ -298,21 +277,19 @@
         <member name="P:Ephemera.AudioLib.ClipSampleProvider.CurrentTime">
             <summary>The current time.</summary>
         </member>
-        <member name="P:Ephemera.AudioLib.ClipSampleProvider.SelStart">
-            <summary>Selection start sample.</summary>
-        </member>
-        <member name="P:Ephemera.AudioLib.ClipSampleProvider.SelLength">
-            <summary>Selection length in samples. 0 means to the end.</summary>
+        <member name="P:Ephemera.AudioLib.ClipSampleProvider.Selection">
+            <summary>Current user selection.</summary>
         </member>
         <member name="P:Ephemera.AudioLib.ClipSampleProvider.FileName">
-            <summary>Original file name if available.</summary>
+            <summary>Original file name, if available.</summary>
         </member>
         <member name="P:Ephemera.AudioLib.ClipSampleProvider.Resampled">
-            <summary>Original file modified.</summary>
+            <summary>Original file was modified.</summary>
         </member>
         <member name="M:Ephemera.AudioLib.ClipSampleProvider.#ctor(NAudio.Wave.ISampleProvider,Ephemera.AudioLib.StereoCoercion)">
             <summary>
-            Constructor from a sample provider, usually AudioFileReader. Splits or merges stereo per client request.
+            Constructor from a sample provider, usually AudioFileReader.
+            Splits or merges stereo per client request.
             </summary>
             <param name="source">Source provider to use.</param>
             <param name="mode">How to handle stereo files.</param>
@@ -347,8 +324,11 @@
             For humans.
             </summary>
         </member>
+        <member name="T:Ephemera.AudioLib.ClipSelection">
+            <summary>Convenience for clip selection range.</summary>
+        </member>
         <member name="T:Ephemera.AudioLib.StereoCoercion">
-            <summary>How to handle stereo files.</summary>
+            <summary>How to handle stereo files. None means use original.</summary>
         </member>
         <member name="T:Ephemera.AudioLib.WaveSelectionMode">
             <summary>How to select.</summary>
@@ -392,6 +372,25 @@
         <member name="P:Ephemera.AudioLib.AudioLibConfig.MaxSamples">
             <summary>Max clip size in samples. Has a direct effect on memory usage. Readonly.</summary>
         </member>
+        <member name="T:Ephemera.AudioLib.Internal">
+            <summary>Just for me.</summary>
+        </member>
+        <member name="M:Ephemera.AudioLib.Internal.PixelToSample(System.Int32,System.Int32,System.Int32,System.Int32)">
+            <summary>Convert X pos to sample index.</summary>
+            <param name="pixel">Control pixel X.</param>
+            <param name="width">Control width.</param>
+            <param name="sampleMin"></param>
+            <param name="sampleMax"></param>
+            <returns>Corresponding sample or -1 if not visible.</returns>
+        </member>
+        <member name="M:Ephemera.AudioLib.Internal.SampleToPixel(System.Int32,System.Int32,System.Int32,System.Int32)">
+            <summary>Find sample visible location.</summary>
+            <param name="sample"></param>
+            <returns>The pixel or -1 if not visible.</returns>
+            <param name="width">Control width.</param>
+            <param name="sampleMin"></param>
+            <param name="sampleMax"></param>
+        </member>
         <member name="T:Ephemera.AudioLib.ITranslator">
             <summary>Abstraction based on selection mode. Does text parsing, formatting, snap.</summary>
         </member>
@@ -421,25 +420,6 @@
             <summary>Make me a translator.</summary>
             <param name="mode">Which flavor.</param>
             <returns>New translator.</returns>
-        </member>
-        <member name="T:Ephemera.AudioLib.Internal">
-            <summary>Just for me.</summary>
-        </member>
-        <member name="M:Ephemera.AudioLib.Internal.PixelToSample(System.Int32,System.Int32,System.Int32,System.Int32)">
-            <summary>Convert X pos to sample index.</summary>
-            <param name="pixel">Control pixel X.</param>
-            <param name="width">Control width.</param>
-            <param name="sampleMin"></param>
-            <param name="sampleMax"></param>
-            <returns>Corresponding sample or -1 if not visible.</returns>
-        </member>
-        <member name="M:Ephemera.AudioLib.Internal.SampleToPixel(System.Int32,System.Int32,System.Int32,System.Int32)">
-            <summary>Find sample visible location.</summary>
-            <param name="sample"></param>
-            <returns>The pixel or -1 if not visible.</returns>
-            <param name="width">Control width.</param>
-            <param name="sampleMin"></param>
-            <param name="sampleMax"></param>
         </member>
         <member name="T:Ephemera.AudioLib.NullSampleProvider">
             <summary>
@@ -473,56 +453,27 @@
         <member name="M:Ephemera.AudioLib.SavingWaveProvider.#ctor(NAudio.Wave.IWaveProvider,System.String)">
             <summary>From NAudio I think?</summary>
         </member>
-        <member name="T:Ephemera.AudioLib.SignalGeneratorSampleProvider">
-            <summary>Sample provider for test waves. TODO needs more impl and debug.</summary>
-        </member>
-        <member name="T:Ephemera.AudioLib.SignalGeneratorSampleProvider.Waveform">
-            <summary>Flavor.</summary>
-        </member>
-        <member name="F:Ephemera.AudioLib.SignalGeneratorSampleProvider._currentPhase">
-            <summary>Where we are now.</summary>
-        </member>
-        <member name="F:Ephemera.AudioLib.SignalGeneratorSampleProvider._phaseIncrement">
-            <summary>Advance per sample.</summary>
-        </member>
-        <member name="F:Ephemera.AudioLib.SignalGeneratorSampleProvider._wf">
-            <summary>Flavor.</summary>
-        </member>
-        <member name="F:Ephemera.AudioLib.SignalGeneratorSampleProvider._period">
-            <summary>Samples per cycle.</summary>
-        </member>
-        <member name="F:Ephemera.AudioLib.SignalGeneratorSampleProvider._duration">
-            <summary>msec total.</summary>
-        </member>
-        <member name="P:Ephemera.AudioLib.SignalGeneratorSampleProvider.Amplitude">
-            <summary>How high.</summary>
-        </member>
-        <member name="P:Ephemera.AudioLib.SignalGeneratorSampleProvider.WaveFormat">
-            <inheritdoc />
-        </member>
-        <member name="M:Ephemera.AudioLib.SignalGeneratorSampleProvider.#ctor(Ephemera.AudioLib.SignalGeneratorSampleProvider.Waveform,System.Int32,System.Int32)">
-            <summary>
-            Normal constructor.
-            </summary>
-            <param name="wf"></param>
-            <param name="frequency"></param>
-            <param name="duration"></param>
-        </member>
-        <member name="M:Ephemera.AudioLib.SignalGeneratorSampleProvider.Read(System.Span{System.Single})">
-            <inheritdoc />
-        </member>
         <member name="T:Ephemera.AudioLib.SwappableSampleProvider">
             <summary>
             Sample provider that supports hot swapping of input. Mainly used to supply input to
             WaveOut which doesn't like having its input switched.
-            Takes stereo or mono input, output is always stereo.
+            All input source wave formats must match this one.
             </summary>
         </member>
         <member name="F:Ephemera.AudioLib.SwappableSampleProvider._currentInput">
-            <summary>The current input.</summary>
+            <summary>The current input. Null means none.</summary>
+        </member>
+        <member name="F:Ephemera.AudioLib.SwappableSampleProvider._lock">
+            <summary>Synchronizing.</summary>
         </member>
         <member name="P:Ephemera.AudioLib.SwappableSampleProvider.WaveFormat">
-            <summary>ISampleProvider implementation.</summary>
+            <inheritdoc />
+        </member>
+        <member name="M:Ephemera.AudioLib.SwappableSampleProvider.#ctor(System.Int32)">
+            <summary>
+            Constructor.
+            </summary>
+            <param name="channels">Number of channels:  1 0r 2.</param>
         </member>
         <member name="M:Ephemera.AudioLib.SwappableSampleProvider.SetInput(NAudio.Wave.ISampleProvider)">
             <summary>
@@ -559,17 +510,17 @@
         <member name="F:Ephemera.AudioLib.TimeBar._snap">
             <summary>How to snap.</summary>
         </member>
+        <member name="F:Ephemera.AudioLib.TimeBar._translator">
+            <summary>Viewing flavor.</summary>
+        </member>
         <member name="P:Ephemera.AudioLib.TimeBar.Current">
             <summary>Where we be now in samples.</summary>
         </member>
         <member name="P:Ephemera.AudioLib.TimeBar.Length">
             <summary>Total length in samples.</summary>
         </member>
-        <member name="P:Ephemera.AudioLib.TimeBar.SelStart">
-            <summary>Selection start sample.</summary>
-        </member>
-        <member name="P:Ephemera.AudioLib.TimeBar.SelLength">
-            <summary>Selection length in samples.</summary>
+        <member name="P:Ephemera.AudioLib.TimeBar.Selection">
+            <summary>Current user selection.</summary>
         </member>
         <member name="P:Ephemera.AudioLib.TimeBar.ProgressColor">
             <summary>For styling.</summary>
@@ -685,9 +636,6 @@
         <member name="T:Ephemera.AudioLib.WaveViewer">
             <summary>Simple mono wave display.</summary>
         </member>
-        <member name="F:Ephemera.AudioLib.WaveViewer._textBrush">
-            <summary>For drawing text.</summary>
-        </member>
         <member name="F:Ephemera.AudioLib.WaveViewer._format">
             <summary>For drawing text.</summary>
         </member>
@@ -700,35 +648,47 @@
         <member name="F:Ephemera.AudioLib.WaveViewer._maxVal">
             <summary>Extent of _vals.</summary>
         </member>
-        <member name="F:Ephemera.AudioLib.WaveViewer._samplesPerPixel">
-            <summary>For painting. Essentially the zoom factor.</summary>
-        </member>
-        <member name="F:Ephemera.AudioLib.WaveViewer._visStart">
-            <summary>First visible sample.</summary>
-        </member>
-        <member name="F:Ephemera.AudioLib.WaveViewer._visLength">
-            <summary>All visible samples.</summary>
-        </member>
-        <member name="F:Ephemera.AudioLib.WaveViewer._visEnd">
-            <summary>Last visible sample.</summary>
-        </member>
         <member name="F:Ephemera.AudioLib.WaveViewer._lastXPos">
             <summary>Last pixel seen.</summary>
         </member>
-        <member name="F:Ephemera.AudioLib.WaveViewer._snap">
+        <member name="F:Ephemera.AudioLib.WaveViewer._samplesPerPixel">
+            <summary>Map between data and view. Essentially the zoom factor.</summary>
+        </member>
+        <member name="F:Ephemera.AudioLib.WaveViewer._visStartSample">
+            <summary>First visible sample.</summary>
+        </member>
+        <member name="F:Ephemera.AudioLib.WaveViewer._visNumSamples">
+            <summary>How many visible samples.</summary>
+        </member>
+        <member name="F:Ephemera.AudioLib.WaveViewer._translator">
+            <summary>Viewing flavor.</summary>
+        </member>
+        <member name="F:Ephemera.AudioLib.WaveViewer._textBrush">
+            <summary>For drawing text.</summary>
+        </member>
+        <member name="F:Ephemera.AudioLib.WaveViewer._penWave">
+            <summary>Cosmetics.</summary>
+        </member>
+        <member name="F:Ephemera.AudioLib.WaveViewer._penGrid">
+            <summary>Cosmetics.</summary>
+        </member>
+        <member name="F:Ephemera.AudioLib.WaveViewer._penMark">
+            <summary>Cosmetics.</summary>
+        </member>
+        <member name="F:Ephemera.AudioLib.WaveViewer._trace">
+            <summary>Debug.</summary>
+        </member>
+        <member name="F:Ephemera.AudioLib.WaveViewer.toolTip">
+            <summary>Designer.</summary>
+        </member>
+        <member name="F:Ephemera.AudioLib.WaveViewer.components">
+            <summary>Designer.</summary>
+        </member>
+        <member name="P:Ephemera.AudioLib.WaveViewer.SelectionMode">
+            <summary>How to selectg.</summary>
+        </member>
+        <member name="P:Ephemera.AudioLib.WaveViewer.Snap">
             <summary>How to snap.</summary>
-        </member>
-        <member name="F:Ephemera.AudioLib.WaveViewer.GAIN_INCREMENT">
-            <summary>UI gain adjustment.</summary>
-        </member>
-        <member name="F:Ephemera.AudioLib.WaveViewer.WHEEL_RESOLUTION">
-            <summary>Scroll rate. Smaller means faster.</summary>
-        </member>
-        <member name="F:Ephemera.AudioLib.WaveViewer.ZOOM_RATIO">
-            <summary>Zoom ratio.</summary>
-        </member>
-        <member name="F:Ephemera.AudioLib.WaveViewer.PAN_INCREMENT">
-            <summary>Number of pixels to x pan by.</summary>
         </member>
         <member name="P:Ephemera.AudioLib.WaveViewer.WaveColor">
             <summary>The waveform color.</summary>
@@ -751,21 +711,18 @@
         <member name="P:Ephemera.AudioLib.WaveViewer.Gain">
             <summary>Client gain adjustment.</summary>
         </member>
-        <member name="P:Ephemera.AudioLib.WaveViewer.SelStart">
-            <summary>Selection start sample. -1 means no selection.</summary>
-        </member>
-        <member name="P:Ephemera.AudioLib.WaveViewer.SelLength">
-            <summary>Selection length in samples. 0 means to the end.</summary>
+        <member name="P:Ephemera.AudioLib.WaveViewer.Selection">
+            <summary>Current user selection.</summary>
         </member>
         <member name="P:Ephemera.AudioLib.WaveViewer.Marker">
             <summary>General purpose marker location. -1 means no marker.</summary>
         </member>
-        <member name="T:Ephemera.AudioLib.WaveViewer.UiChange">
+        <member name="T:Ephemera.AudioLib.WaveViewer.WhatChange">
             <summary>Value changed by user. Notify owner for display.</summary>
         </member>
         <member name="M:Ephemera.AudioLib.WaveViewer.#ctor">
             <summary>
-            Default constructor. Mainly for designer.
+            Default constructor.
             </summary>
         </member>
         <member name="M:Ephemera.AudioLib.WaveViewer.Init(NAudio.Wave.ISampleProvider)">
@@ -790,9 +747,9 @@
         <member name="M:Ephemera.AudioLib.WaveViewer.OnMouseWheel(System.Windows.Forms.MouseEventArgs)">
             <summary>
             Handle mouse wheel.
-             - If ctrl, X zoom.
-             - If shift, Y gain.
-             - Else X pan.
+             - ctrl-scroll => zoom
+             - shift-scroll => Y gain
+             - scroll => X pan
             </summary>
             <param name="e"></param>
         </member>
@@ -825,6 +782,31 @@
             Paint the waveform. In simple mode support just the waveform with no zoom, pan, etc.
             </summary>
         </member>
+        <member name="M:Ephemera.AudioLib.WaveViewer.FitGain">
+            <summary>
+            Fit the wave exactly.
+            </summary>
+        </member>
+        <member name="M:Ephemera.AudioLib.WaveViewer.ResetGain">
+            <summary>
+            Go to unity gain.
+            </summary>
+        </member>
+        <member name="M:Ephemera.AudioLib.WaveViewer.GoToSelection">
+            <summary>
+            Go to the current selection.
+            </summary>
+        </member>
+        <member name="M:Ephemera.AudioLib.WaveViewer.GoToMarker">
+            <summary>
+            Go to the current marker.
+            </summary>
+        </member>
+        <member name="M:Ephemera.AudioLib.WaveViewer.Reset">
+            <summary>
+            Show original full view.
+            </summary>
+        </member>
         <member name="M:Ephemera.AudioLib.WaveViewer.RenderThumbnail(System.Int32,System.Int32,System.Drawing.Color,System.Drawing.Color,System.Boolean)">
             <summary>
             Render a bitmap suitable for navigation.
@@ -836,52 +818,23 @@
             <param name="fit"></param>
             <returns></returns>
         </member>
-        <member name="M:Ephemera.AudioLib.WaveViewer.FitGain">
+        <member name="M:Ephemera.AudioLib.WaveViewer.Trace(System.String)">
             <summary>
-            Fit the wave exactly.
+            Diagnostic.
+            </summary>
+            <param name="s"></param>
+        </member>
+        <member name="M:Ephemera.AudioLib.WaveViewer.Recalc">
+            <summary>
+            Update geometry per user changes. Calls Invalidate().
+            When changes in: _samplesPerPixel, _visibleStart, _marker, _selStart, _selLength, Width.
             </summary>
         </member>
-        <member name="M:Ephemera.AudioLib.WaveViewer.ResetGain">
+        <member name="M:Ephemera.AudioLib.WaveViewer.CenterAt(System.Int32)">
             <summary>
-            Go to unity gain.
+            Pan to new center location sample.
             </summary>
-        </member>
-        <member name="M:Ephemera.AudioLib.WaveViewer.GoToMarker">
-            <summary>
-            Go to the current marker.
-            </summary>
-        </member>
-        <member name="M:Ephemera.AudioLib.WaveViewer.GoToSelection">
-            <summary>
-            Go to the current selection.
-            </summary>
-        </member>
-        <member name="M:Ephemera.AudioLib.WaveViewer.SetSnap(Ephemera.AudioLib.SnapType)">
-            <summary>
-            Set snap.
-            </summary>
-        </member>
-        <member name="M:Ephemera.AudioLib.WaveViewer.RecalcVisible">
-            <summary>
-            Update view per user changes.
-            Assumes client sets one or more of: _samplesPerPixel, _visibleStart, _marker, _selStart, _selLength, Width.
-            </summary>
-        </member>
-        <member name="M:Ephemera.AudioLib.WaveViewer.CheckProperties">
-            <summary>
-            Do a few sanity checks.
-            </summary>
-        </member>
-        <member name="M:Ephemera.AudioLib.WaveViewer.Recenter(System.Int32)">
-            <summary>
-            Pan to new center location.
-            </summary>
-            <param name="center">Center around this.</param>
-        </member>
-        <member name="M:Ephemera.AudioLib.WaveViewer.ResetView">
-            <summary>
-            Show original full view.
-            </summary>
+            <param name="center">Center around this sample.</param>
         </member>
     </members>
 </doc>

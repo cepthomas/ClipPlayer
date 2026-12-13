@@ -23,8 +23,6 @@ public class NullPlayer : IPlayer
 
     public void Stop() { }
 
-//    public void Pause() { }
-
     public void Rewind() { }
 
     public void UpdateSettings() { }

@@ -9,9 +9,6 @@ using Ephemera.NBagOfTricks;
 namespace ClipPlayer;
 
 #region Types
-// /// <summary>State machine state.</summary>
-// public enum SmState { Stopped, Playing, Complete, Error } //, Paused
-
 /// <summary>State machine input.</summary>
 public enum SmEvent { Stop, Play, Rewind, Complete, Error }
 
@@ -51,9 +48,6 @@ interface IPlayer : IDisposable
 
     /// <summary>Stop playback at current time (aka pause).</summary>
     void Stop();
-
-    // /// <summary>Pause playback.</summary>
-    // void Pause();
 
     /// <summary>Return to beginning.</summary>
     void Rewind();
