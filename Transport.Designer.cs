@@ -26,7 +26,7 @@ namespace ClipPlayer
             toolStrip = new ToolStrip();
             btnPlay = new ToolStripButton();
             btnRewind = new ToolStripButton();
-            sldVolume = new Ephemera.NBagOfUis.ToolStripSlider();
+            sldVolume = new ToolStripSlider();
             progress = new ToolStripProgressBarEx();
             btnLoop = new ToolStripButton();
             btnSettings = new ToolStripButton();
@@ -36,15 +36,15 @@ namespace ClipPlayer
             // 
             // toolTip
             // 
-            toolTip.AutomaticDelay = 50;
-            toolTip.AutoPopDelay = 5000;
-            toolTip.InitialDelay = 50;
-            toolTip.ReshowDelay = 10;
+            toolTip.AutomaticDelay = 0;
+            toolTip.AutoPopDelay = 0;
+            toolTip.InitialDelay = 300;
+            toolTip.ReshowDelay = 0;
             // 
             // rtbLog
             // 
             rtbLog.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            rtbLog.BorderStyle = BorderStyle.FixedSingle;
+            rtbLog.BorderStyle = BorderStyle.None;
             rtbLog.Location = new System.Drawing.Point(2, 41);
             rtbLog.Name = "rtbLog";
             rtbLog.Size = new System.Drawing.Size(382, 278);
@@ -101,10 +101,18 @@ namespace ClipPlayer
             // 
             // progress
             // 
+            progress.AutoSize = false;
+            progress.Border = 1;
+            progress.DrawColor = System.Drawing.Color.LightPink;
             progress.Margin = new Padding(3, 4, 3, 4);
+            progress.MarqueeAnimationSpeed = 100;
+            progress.Maximum = 100;
+            progress.Minimum = 0;
             progress.Name = "progress";
+            progress.Padding = new Padding(0);
             progress.Size = new System.Drawing.Size(100, 30);
-            progress.ToolTipText = "Location in clip";
+            progress.Step = 10;
+            progress.Style = ProgressBarStyle.Blocks;
             // 
             // btnLoop
             // 
@@ -134,7 +142,7 @@ namespace ClipPlayer
             cmbDrumChannel.AutoSize = false;
             cmbDrumChannel.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbDrumChannel.Name = "cmbDrumChannel";
-            cmbDrumChannel.Size = new System.Drawing.Size(70, 38);
+            cmbDrumChannel.Size = new System.Drawing.Size(70, 28);
             cmbDrumChannel.ToolTipText = "Alternate drum channel";
             // 
             // Transport

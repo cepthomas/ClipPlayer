@@ -687,6 +687,9 @@
         <member name="F:Ephemera.NBagOfUis.ToolStripProgressBarEx._pbar">
             <summary>Contained control.</summary>
         </member>
+        <member name="F:Ephemera.NBagOfUis.ToolStripProgressBarEx._toolTipText">
+            <summary>Last text.</summary>
+        </member>
         <member name="P:Ephemera.NBagOfUis.ToolStripProgressBarEx.DrawColor">
             <summary>For styling.</summary>
         </member>
@@ -713,6 +716,9 @@
         </member>
         <member name="P:Ephemera.NBagOfUis.ToolStripProgressBarEx.Padding">
             <summary>Optional border.</summary>
+        </member>
+        <member name="P:Ephemera.NBagOfUis.ToolStripProgressBarEx.ToolTipTextEx">
+            <summary>This how to do tooltips for progress. Clunky but works.</summary>
         </member>
         <member name="M:Ephemera.NBagOfUis.ToolStripProgressBarEx.#ctor">
             <summary>Make one.</summary>

@@ -181,7 +181,7 @@ sealed class MidiClipPlayer : IPlayer
     /// </summary>
     void MmTimerCallback(double totalElapsed, double periodElapsed)
     {
-        if (_running)
+        if (_playing)
         {
             if (_playEvents.TryGetValue(_currentPosition, out List<MidiEvent>? value))
             {
@@ -239,7 +239,7 @@ sealed class MidiClipPlayer : IPlayer
             _currentPosition += 1;
             if (_currentPosition >= _length)
             {
-                _running = false;
+                _playing = false;
                 PlayerEvent?.Invoke(this, new() { Event = SmEvent.Complete });
             }
         }

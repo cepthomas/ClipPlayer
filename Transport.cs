@@ -7,6 +7,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using Ephemera.AudioLib;
 using Ephemera.MidiLib;
 using Ephemera.NBagOfTricks;
 using Ephemera.NBagOfUis;
@@ -22,7 +23,7 @@ public partial class Transport : Form
     /// <summary>Settings.</summary>
     readonly UserSettings _settings;
 
-    /// <summary>Current file.</summary>
+    /// <summary>Current file or null if none.</summary>
     string? _fn = null;
 
     /// <summary>Audio device.</summary>
@@ -97,7 +98,7 @@ public partial class Transport : Form
             // Hook up UI handlers.
             btnPlay.CheckedChanged += (_, __) => { UpdateState(btnPlay.Checked ? SmEvent.Play : SmEvent.Stop); };
             btnRewind.Click += (_, __) => { UpdateState(SmEvent.Rewind); };
-            sldVolume.ValueChanged += (_, __) => { _player.Volume = sldVolume.Value; };
+            sldVolume.ValueChanged += (_, __) => { _player?.Volume = sldVolume.Value; };
             btnSettings.Click += Settings_Click;
             progress.MouseDown += Progress_MouseDown;
             progress.MouseMove += Progress_MouseMove;
@@ -111,14 +112,12 @@ public partial class Transport : Form
             cmbDrumChannel.SelectedIndexChanged += (_, __) => { _midiPlayer?.DrumChannel = cmbDrumChannel.SelectedIndex + 1; };
 
             // Init the playback devices.
-            _nullPlayer = new();
-            _nullPlayer.PlayerEvent += Player_Event;
             _player = _nullPlayer;
 
             try
             {
                 _midiPlayer = new(_settings);
-                _midiPlayer.PlayerEvent += Player_Event;
+                _midiPlayer.PlayerEvent += (_, e) => this.InvokeIfRequired(_ => { UpdateState(e.Event, e.Text); });
             }
             catch (Exception)
             {
@@ -129,7 +128,7 @@ public partial class Transport : Form
             try
             {
                 _audioPlayer = new(_settings);
-                _audioPlayer.PlayerEvent += Player_Event;
+                _audioPlayer.PlayerEvent += (_, e) => this.InvokeIfRequired(_ => { UpdateState(e.Event, e.Text); });
             }
             catch (Exception)
             {
@@ -151,9 +150,9 @@ public partial class Transport : Form
                 if (_player is not null)
                 {
                     prog = (int)(_player.Current.TotalMilliseconds * progress.Maximum /
-                     _player.Length.TotalMilliseconds);
+                                 _player.Length.TotalMilliseconds);
                 }
-                // TODO?? file reader is ahead of the UI but shouldn't exceed 100%.
+                // TODO?? file reader is ahead of the UI but prog exceeds 100%.
                 if (prog <= 100) { progress.Value = prog; }
             };
             timer.Enabled = true;
@@ -233,13 +232,14 @@ public partial class Transport : Form
     /// <param name="text"></param>
     void UpdateState(SmEvent @event, string? text = null)
     {
+        // Note that btnPlay.Checked tracks whether this is running or not.
         // Prevent reentrance.
         btnPlay.Enabled = false;
 
         switch (@event)
         {
             case SmEvent.Stop:
-                _player.Pause();
+                _player.Stop();
                 btnPlay.Checked = false;
                 break;
 
@@ -277,9 +277,9 @@ public partial class Transport : Form
                 btnPlay.Checked = false;
                 break;
 
-            _:
-                _logger.Error("Well, that shouldn't happen!");
-                break;
+            // _:
+            //     _logger.Error("Well, that shouldn't happen!");
+            //     break;
         }
 
         btnPlay.Enabled = true;
@@ -293,96 +293,81 @@ public partial class Transport : Form
     /// <returns></returns>
     bool OpenFile()
     {
-        bool ok = true;
-        btnPlay.Checked = false;
+ //       bool ok = true;
+        UpdateState(SmEvent.Stop);
         cmbDrumChannel.SelectedIndex = MidiDefs.DEFAULT_DRUM_CHANNEL - 1; // reset
 
         try
         {
-            switch (Path.GetExtension(_fn).ToLower())
+            if (_fn is not null)
             {
-                case ".mid":
-                    if (_midiPlayer is null)
-                    {
-                        _logger.Error("Invalid midi output device");
-                        MessageBox.Show("Invalid midi output device");
-                        ok = false;
-                    }
-                    else
-                    {
-                        _player = _midiPlayer;
-                    }
-                    break;
+                switch (Path.GetExtension(_fn).ToLower())
+                {
+                    case ".mid":
+                        if (_midiPlayer is null)
+                        {
+                            _logger.Error("Invalid midi output device");
+                            MessageBox.Show("Invalid midi output device");
+                            _fn = null;
+                        }
+                        else
+                        {
+                            _player = _midiPlayer;
+                        }
+                        break;
 
-                case ".wav":
-                case ".mp3":
-                case ".m4a":
-                case ".flac":
-                    if (_audioPlayer is null)
-                    {
-                        _logger.Error("Invalid audio output device");
-                        MessageBox.Show("Invalid audio output device");
-                        ok = false;
-                    }
-                    else
-                    {
-                        _player = _audioPlayer;
-                    }
-                    break;
+                    case ".wav":
+                    case ".mp3":
+                    case ".m4a":
+                    case ".flac":
+                        if (_audioPlayer is null)
+                        {
+                            _logger.Error("Invalid audio output device");
+                            MessageBox.Show("Invalid audio output device");
+                            _fn = null;
+                        }
+                        else
+                        {
+                            _player = _audioPlayer;
+                        }
+                        break;
 
-                default:
-                    MessageBox.Show($"Invalid file: {_fn}");
-                    _player = _nullPlayer;
-                    ok = false;
-                    _fn = "";
-                    break;
+                    default:
+                        MessageBox.Show($"Invalid file: {_fn}");
+                        _player = _nullPlayer;
+                        _fn = null;
+                        break;
+                }
             }
-
-            if (ok)
+            if (_fn is not null)
             {
                 if (_player.OpenFile(_fn))
                 {
                     Text = $"{Path.GetFileName(_fn)} {_player.GetInfo()}";
                     _logger.Info($"Open file:{_fn}");
                     _player.Volume = sldVolume.Value;
-                    _player.Rewind();
-                    // Make it so.
-                    btnPlay.Checked = true;
+                    UpdateState(SmEvent.Rewind);
+                    UpdateState(SmEvent.Play);
                 }
                 else
                 {
                     MessageBox.Show("Couldn't open file");
-                    _fn = "";
-                    ok = false;
+                    _fn = null;
                 }
             }
         }
         catch (Exception ex)
         {
             MessageBox.Show($"Failed to open file: {ex.Message}");
-            _fn = "";
-            ok = false;
+            _fn = null;
         }
 
-        if (_fn != "")
+        if (_fn is not null)
         {
             _logger.Info($"File to play:{_fn}");
         }
 
-        return ok;
-    }
-
-    /// <summary>
-    /// 
-    /// </summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
-    void Player_Event(object? sender, PlayerEventArgs e)
-    {
-        this.InvokeIfRequired(_ =>
-        {
-            UpdateState(e.Event, e.Text);
-        });
+        return _fn is not null;
     }
     #endregion
 
@@ -403,8 +388,8 @@ public partial class Transport : Form
             else if (e.Message == _fn)
             {
                 // Don't try to reopen.
-                _player.Rewind();
-                _player.Play();
+                UpdateState(SmEvent.Rewind);
+                UpdateState(SmEvent.Play);
             }
             else
             {
@@ -494,7 +479,7 @@ public partial class Transport : Form
         if (e.X != _lastXPos)
         {
             TimeSpan ts = GetTimeFromMouse(e.X);
-            //                toolTip.SetToolTip(progress, ts.ToString(@"mm\:ss\.fff"));
+            progress.ToolTipTextEx = ts.ToString(AudioLibConfig.TimestampFormat);
             _lastXPos = e.X;
         }
     }
