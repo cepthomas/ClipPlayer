@@ -99,6 +99,7 @@ sealed class AudioClipPlayer : IPlayer
         _player.Stop();
         _player.Dispose();
         _afr?.Dispose();
+        _afr = null;
     }
     #endregion
 

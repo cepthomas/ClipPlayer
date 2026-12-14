@@ -81,16 +81,18 @@ namespace ClipPlayer.Ipc
         public bool Stop()
         {
             bool ok = true;
-
             _log?.Write($"Stop()");
 
-            _running = false;
-            _cancelEvent.Set();
+            if (_running)
+            {
+                _running = false;
+                _cancelEvent.Set();
 
-            _log?.Write($"Shutting down");
-            _thread?.Join();
-            _log?.Write($"Thread ended");
-            _thread = null;
+                _log?.Write($"Shutting down");
+                _thread?.Join();
+                _log?.Write($"Thread ended");
+                _thread = null;
+            }
 
             return ok;
         }
@@ -100,10 +102,7 @@ namespace ClipPlayer.Ipc
         /// </summary>
         public void Dispose()
         {
-            if(_running)
-            {
-                Stop();
-            }
+            Stop();
 
             _cancelEvent.Dispose();
         }

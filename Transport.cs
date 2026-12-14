@@ -93,7 +93,7 @@ public partial class Transport : Form
             sldVolume.DrawColor = _settings.DrawColor;
 
             // Hook up UI handlers.
-            btnPlay.CheckedChanged += (_, __) => { UpdateState(btnPlay.Checked ? SmEvent.Play : SmEvent.Stop); };
+            btnPlay.Click += (_, __) => { UpdateState(btnPlay.Checked ? SmEvent.Play : SmEvent.Stop); };
             btnRewind.Click += (_, __) => { UpdateState(SmEvent.Rewind); };
             sldVolume.ValueChanged += (_, __) => { _player?.Volume = sldVolume.Value; };
             btnSettings.Click += Settings_Click;
@@ -190,6 +190,10 @@ public partial class Transport : Form
     /// <param name="e"></param>
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
+        _midiPlayer?.Stop();
+        _audioPlayer?.Stop();
+        _server?.Stop();
+
         _settings.FormGeometry = new(Location, Size);
         _settings.Save();
         LogManager.Stop();
@@ -203,19 +207,14 @@ public partial class Transport : Form
     /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
     protected override void Dispose(bool disposing)
     {
-        if (disposing && (components is not null))
+        if (disposing)
         {
-            components.Dispose();
+            _midiPlayer?.Dispose();
+            _audioPlayer?.Dispose();
+            _server?.Dispose();
+            components?.Dispose();
+            components = null;
         }
-
-        _midiPlayer?.Stop();
-        _midiPlayer?.Dispose();
-
-        _audioPlayer?.Stop();
-        _audioPlayer?.Dispose();
-
-        _server?.Stop();
-        _server?.Dispose();
 
         base.Dispose(disposing);
     }
@@ -226,12 +225,9 @@ public partial class Transport : Form
     /// General state machine.
     /// </summary>
     /// <param name="event"></param>
-    /// <param name="text"></param>
-    void UpdateState(SmEvent @event, string? text = null)
+    /// <param name="info"></param>
+    void UpdateState(SmEvent @event, string? info = null)
     {
-        // Note that btnPlay.Checked tracks whether this is running or not.
-        btnPlay.Enabled = false; // prevent reentrance
-
         switch (@event)
         {
             case SmEvent.Stop:
@@ -267,14 +263,12 @@ public partial class Transport : Form
                 break;
 
             case SmEvent.Error:
-                _logger.Error($"Player error: {text}");
+                _logger.Error($"Player error: {info}");
                 _player.Stop();
                 _player.Rewind();
                 btnPlay.Checked = false;
                 break;
         }
-
-        btnPlay.Enabled = true;
     }
     #endregion
 
